@@ -1,7 +1,6 @@
 package ru.kiseru.server;
 
 import ru.kiseru.logics.Game;
-import ru.kiseru.logics.Steps;
 import ru.kiseru.logics.User;
 import ru.kiseru.logics.auxiliary.Direction;
 import ru.kiseru.logics.models.Spaceship;
@@ -86,8 +85,7 @@ public final class UserHandler {
                     case "isWall" -> sendMessage(game.isWallAheadOf(spaceship) ? "t" : "f");
                     default -> sendMessage("Unknown command");
                 }
-                Steps nextSteps = spaceship.getSteps().increment();
-                spaceship.setSteps(nextSteps);
+                var nextSteps = game.incrementSpaceshipSteps(spaceship);
                 if (nextSteps.getValue() >= 1500 || getScore() < 0) {
                     died(game);
                 }

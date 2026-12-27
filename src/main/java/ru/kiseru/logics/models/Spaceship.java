@@ -81,6 +81,19 @@ public class Spaceship extends Point {
     }
 
     /**
+     * Увеличивает количество шагов корабля на один
+     *
+     * @return новое количество шагов корабля
+     * @throws IllegalStateException если корабль не жив
+     * @throws IllegalStateException если достигнут предел шагов
+     */
+    public Steps incrementSteps() {
+        ensureAlive();
+        steps = steps.increment();
+        return steps;
+    }
+
+    /**
      * Проверяет, что корабль жив
      *
      * @throws IllegalStateException если корабль не жив

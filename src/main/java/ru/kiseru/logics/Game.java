@@ -258,4 +258,15 @@ public class Game {
             spaceship.destroy();
         }
     }
+
+    /**
+     * Увеличивает количество шагов корабля на один и сохраняет новое значение в корабле
+     *
+     * @param spaceship - корабль, для которого увеличивается количество шагов
+     * @return новое количество шагов корабля
+     * @throws IllegalStateException если достигнут предел шагов
+     */
+    public Steps incrementSpaceshipSteps(Spaceship spaceship) {
+        return spaceship.incrementSteps();
+    }
 }

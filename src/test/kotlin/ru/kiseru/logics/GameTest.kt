@@ -947,4 +947,46 @@ class GameTest {
         // when & then
         game.destroySpaceship(null)
     }
+
+    @Test
+    fun `given spaceship - when incrementSpaceshipSteps called - then next steps returned`() {
+        // given
+        val game = Game(Screen(ScreenSize(10, 10)), 0, 0)
+        val spaceship = Spaceship(Position(5, 5), UserId(1))
+
+        // when
+        val actual = game.incrementSpaceshipSteps(spaceship)
+
+        // then
+        assertEquals(1, actual.value)
+    }
+
+    @Test
+    fun `given spaceship - when incrementSpaceshipSteps called - then spaceship steps updated`() {
+        // given
+        val game = Game(Screen(ScreenSize(10, 10)), 0, 0)
+        val spaceship = Spaceship(Position(5, 5), UserId(1))
+
+        // when
+        game.incrementSpaceshipSteps(spaceship)
+
+        // then
+        assertEquals(1, spaceship.steps.value)
+    }
+
+    @Test
+    fun `given spaceship - when incrementSpaceshipSteps called twice - then steps incremented sequentially`() {
+        // given
+        val game = Game(Screen(ScreenSize(10, 10)), 0, 0)
+        val spaceship = Spaceship(Position(5, 5), UserId(1))
+
+        // when
+        val first = game.incrementSpaceshipSteps(spaceship)
+        val second = game.incrementSpaceshipSteps(spaceship)
+
+        // then
+        assertEquals(1, first.value)
+        assertEquals(2, second.value)
+        assertEquals(2, spaceship.steps.value)
+    }
 }

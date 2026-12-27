@@ -8,6 +8,7 @@ import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
 import ru.kiseru.logics.Score
+import ru.kiseru.logics.Steps
 import ru.kiseru.logics.UserId
 import ru.kiseru.logics.auxiliary.Direction
 import ru.kiseru.logics.auxiliary.Position
@@ -267,5 +268,61 @@ class SpaceshipTest {
 
         // then
         assertEquals(Position(expectedX, expectedY), actual)
+    }
+
+    @Test
+    fun `given new spaceship - when incrementSteps called - then steps increased by one and returned`() {
+        // given
+        val userId = UserId(1)
+        val spaceship = Spaceship(Position(5, 5), userId)
+
+        // when
+        val actual = spaceship.incrementSteps()
+
+        // then
+        assertEquals(1, actual.value)
+        assertEquals(actual, spaceship.steps)
+    }
+
+    @Test
+    fun `given spaceship with steps - when incrementSteps called multiple times - then steps increased by each call`() {
+        // given
+        val userId = UserId(1)
+        val spaceship = Spaceship(Position(5, 5), userId)
+
+        // when
+        spaceship.incrementSteps()
+        spaceship.incrementSteps()
+        val actual = spaceship.incrementSteps()
+
+        // then
+        assertEquals(3, actual.value)
+        assertEquals(actual, spaceship.steps)
+    }
+
+    @Test
+    fun `given destroyed spaceship - when incrementSteps called - then illegal state exception thrown`() {
+        // given
+        val userId = UserId(1)
+        val spaceship = Spaceship(Position(5, 5), userId)
+        spaceship.destroy()
+
+        // when & then
+        assertThrows<IllegalStateException> { spaceship.incrementSteps() }
+    }
+
+    @Test
+    fun `given spaceship with max steps - when incrementSteps called - then illegal state exception thrown`() {
+        // given
+        val userId = UserId(1)
+        val spaceship = Spaceship(Position(5, 5), userId)
+        var steps = Steps()
+        repeat(1500) {
+            steps = steps.increment()
+        }
+        spaceship.steps = steps
+
+        // when & then
+        assertThrows<IllegalStateException> { spaceship.incrementSteps() }
     }
 }
