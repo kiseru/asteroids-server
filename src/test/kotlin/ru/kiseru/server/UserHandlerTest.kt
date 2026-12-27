@@ -13,11 +13,13 @@ import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 import ru.kiseru.logics.Game
 import ru.kiseru.logics.Score
+import ru.kiseru.logics.Screen
 import ru.kiseru.logics.Steps
 import ru.kiseru.logics.User
 import ru.kiseru.logics.UserId
 import ru.kiseru.logics.auxiliary.Direction
 import ru.kiseru.logics.auxiliary.Position
+import ru.kiseru.logics.auxiliary.ScreenSize
 import ru.kiseru.logics.models.Spaceship
 import ru.kiseru.server.room.Room
 import java.io.BufferedReader
@@ -87,12 +89,13 @@ class UserHandlerTest {
         val userHandler = createUserHandler(writer = writer)
         val spaceship = mockSpaceship()
         userHandler.setSpaceship(spaceship)
+        val game = mock<Game>()
 
         // when
-        userHandler.died()
+        userHandler.died(game)
 
         // then
-        verify(spaceship).destroy()
+        verify(game).destroySpaceship(eq(spaceship))
         verify(writer).println("died")
         verify(writer).println("You have collected 100 score")
     }
@@ -180,7 +183,12 @@ class UserHandlerTest {
     fun `given userHandler - when run finishes - then room notified that no alive users left`() {
         // given
         val reader = mock<BufferedReader>()
+
+        val game = mock<Game>()
+
         val room = mock<Room>()
+        whenever(room.game).thenReturn(game)
+
         val spaceship = mockSpaceship()
         whenever(room.isFull).thenReturn(false)
         whenever(room.isGameFinished).thenReturn(false, true)
@@ -192,7 +200,7 @@ class UserHandlerTest {
         runUserHandlerUntilFinished(userHandler)
 
         // then
-        verify(spaceship).destroy()
+        verify(game).destroySpaceship(eq(spaceship))
         verify(room).notifyIfNoAliveUsers()
     }
 
@@ -327,7 +335,7 @@ class UserHandlerTest {
         val reader = mock<BufferedReader>()
         val writer = mock<PrintWriter>()
         val room = mock<Room>()
-        val game = mock<Game>()
+        val game = Game(Screen(ScreenSize(5, 5)), 1, 1)
         whenever(room.isFull).thenReturn(false)
         whenever(room.isGameFinished).thenReturn(false)
         whenever(room.game).thenReturn(game)

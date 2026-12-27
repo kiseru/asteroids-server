@@ -898,4 +898,53 @@ class GameTest {
         assertEquals(0, spaceship.score.value())
         assertEquals(Spaceship.Status.ALIVE, spaceship.status)
     }
+
+    @Test
+    fun `given alive spaceship - when destroySpaceship called - then spaceship destroyed`() {
+        // given
+        val game = Game(Screen(ScreenSize(10, 10)), 0, 0)
+        val spaceship = Spaceship(Position(5, 5), UserId(1))
+
+        // when
+        game.destroySpaceship(spaceship)
+
+        // then
+        assertEquals(Spaceship.Status.DESTROYED, spaceship.status)
+    }
+
+    @Test
+    fun `given alive spaceship - when destroySpaceship called - then spaceship becomes invisible`() {
+        // given
+        val game = Game(Screen(ScreenSize(10, 10)), 0, 0)
+        val spaceship = Spaceship(Position(5, 5), UserId(1))
+
+        // when
+        game.destroySpaceship(spaceship)
+
+        // then
+        assertFalse(spaceship.isVisible)
+    }
+
+    @Test
+    fun `given destroyed spaceship - when destroySpaceship called - then spaceship stays destroyed`() {
+        // given
+        val game = Game(Screen(ScreenSize(10, 10)), 0, 0)
+        val spaceship = Spaceship(Position(5, 5), UserId(1))
+        spaceship.destroy()
+
+        // when
+        game.destroySpaceship(spaceship)
+
+        // then
+        assertEquals(Spaceship.Status.DESTROYED, spaceship.status)
+    }
+
+    @Test
+    fun `given null spaceship - when destroySpaceship called - then no exception thrown`() {
+        // given
+        val game = Game(Screen(ScreenSize(10, 10)), 0, 0)
+
+        // when & then
+        game.destroySpaceship(null)
+    }
 }

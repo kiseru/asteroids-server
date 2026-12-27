@@ -1,13 +1,15 @@
 package ru.kiseru.server;
 
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.PrintWriter;
+import ru.kiseru.logics.Game;
 import ru.kiseru.logics.Steps;
 import ru.kiseru.logics.User;
 import ru.kiseru.logics.auxiliary.Direction;
 import ru.kiseru.logics.models.Spaceship;
 import ru.kiseru.server.room.Room;
+
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.PrintWriter;
 
 public final class UserHandler {
 
@@ -38,6 +40,7 @@ public final class UserHandler {
     }
 
     public void run() {
+        Game game = null;
         try {
             System.out.println(user.username() + " has joined the server!");
             writer.println("You need to keep a space garbage.");
@@ -56,7 +59,7 @@ public final class UserHandler {
             spaceship.setDirection(Direction.UP);
             while (!room.isGameFinished() && spaceship.getStatus() == Spaceship.Status.ALIVE) {
                 String userMessage = reader.readLine();
-                var game = room.getGame();
+                game = room.getGame();
                 switch (userMessage) {
                     case "go" -> {
                         game.moveSpaceship(spaceship);
@@ -86,15 +89,15 @@ public final class UserHandler {
                 Steps nextSteps = spaceship.getSteps().increment();
                 spaceship.setSteps(nextSteps);
                 if (nextSteps.getValue() >= 1500 || getScore() < 0) {
-                    died();
+                    died(game);
                 }
             }
         } catch (IOException e) {
             System.out.println("Connection problems with user " + user.username());
         } finally {
             synchronized (spaceship) {
-                if (spaceship != null && spaceship.getStatus() == Spaceship.Status.ALIVE) {
-                    spaceship.destroy();
+                if (game != null) {
+                    game.destroySpaceship(spaceship);
                 }
             }
             room.notifyIfNoAliveUsers();
@@ -114,11 +117,9 @@ public final class UserHandler {
         writer.println(message);
     }
 
-    public void died() {
+    public void died(Game game) {
         synchronized (spaceship) {
-            if (spaceship.getStatus() == Spaceship.Status.ALIVE) {
-                spaceship.destroy();
-            }
+            game.destroySpaceship(spaceship);
         }
         this.sendMessage("died");
         String scoreMessage = String.format("You have collected %d score", getScore());

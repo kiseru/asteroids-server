@@ -247,4 +247,15 @@ public class Game {
         var position = spaceship.positionAhead();
         return positions.contains(position);
     }
+
+    /**
+     * Уничтожает переданный корабль, если он существует и находится в живом состоянии
+     *
+     * @param spaceship - корабль, который необходимо уничтожить
+     */
+    public void destroySpaceship(Spaceship spaceship) {
+        if (spaceship != null && spaceship.getStatus() == Spaceship.Status.ALIVE) {
+            spaceship.destroy();
+        }
+    }
 }
