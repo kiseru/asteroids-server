@@ -6,7 +6,6 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
 import org.mockito.kotlin.any
-import org.mockito.kotlin.atLeastOnce
 import org.mockito.kotlin.eq
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.timeout
@@ -243,8 +242,7 @@ class UserHandlerTest {
         runUserHandlerUntilFinished(userHandler)
 
         // then
-        verify(spaceship, atLeastOnce()).direction = direction
-        verify(game).refresh()
+        verify(game).changeSpaceshipDirection(eq(spaceship), eq(direction))
         verify(writer).println("success")
     }
 

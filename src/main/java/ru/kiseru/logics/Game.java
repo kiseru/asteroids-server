@@ -1,5 +1,6 @@
 package ru.kiseru.logics;
 
+import ru.kiseru.logics.auxiliary.Direction;
 import ru.kiseru.logics.auxiliary.Position;
 import ru.kiseru.logics.auxiliary.ScreenSize;
 import ru.kiseru.logics.auxiliary.Type;
@@ -83,6 +84,16 @@ public class Game {
     public void moveSpaceship(Spaceship spaceship) {
         spaceship.go();
         refresh();
+    }
+
+    /**
+     * Меняет направление корабля на переданное направление
+     *
+     * @param spaceship - корабль, которому меняют направление
+     * @param direction - новое направление корабля
+     */
+    public void changeSpaceshipDirection(Spaceship spaceship, Direction direction) {
+        spaceship.setDirection(direction);
     }
 
     /**

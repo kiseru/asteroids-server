@@ -63,23 +63,19 @@ public final class UserHandler {
                         sendMessage(Integer.toString(getScore()));
                     }
                     case "left" -> {
-                        spaceship.setDirection(Direction.LEFT);
-                        game.refresh();
+                        game.changeSpaceshipDirection(spaceship, Direction.LEFT);
                         sendMessage("success");
                     }
                     case "right" -> {
-                        spaceship.setDirection(Direction.RIGHT);
-                        game.refresh();
+                        game.changeSpaceshipDirection(spaceship, Direction.RIGHT);
                         sendMessage("success");
                     }
                     case "up" -> {
-                        spaceship.setDirection(Direction.UP);
-                        game.refresh();
+                        game.changeSpaceshipDirection(spaceship, Direction.UP);
                         sendMessage("success");
                     }
                     case "down" -> {
-                        spaceship.setDirection(Direction.DOWN);
-                        game.refresh();
+                        game.changeSpaceshipDirection(spaceship, Direction.DOWN);
                         sendMessage("success");
                     }
                     case "isAsteroid" -> sendMessage(game.isAsteroidAheadOf(spaceship) ? "t" : "f");

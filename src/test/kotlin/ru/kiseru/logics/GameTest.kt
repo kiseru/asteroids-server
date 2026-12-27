@@ -739,6 +739,40 @@ class GameTest {
         assertEquals(Position(expectedX, expectedY), spaceship.position)
     }
 
+    @ParameterizedTest
+    @CsvSource("UP", "RIGHT", "DOWN", "LEFT")
+    fun `given spaceship - when changeSpaceshipDirection called - then spaceship direction changed`(
+        direction: Direction,
+    ) {
+        // given
+        val game = Game(Screen(ScreenSize(10, 10)), 0, 0)
+        game.registerSpaceshipForUser(mock<UserHandler>(), UserId(1))
+        val spaceship = game.pointsOnScreen.filterIsInstance<Spaceship>().first()
+        spaceship.direction = Direction.UP
+
+        // when
+        game.changeSpaceshipDirection(spaceship, direction)
+
+        // then
+        assertEquals(direction, spaceship.direction)
+    }
+
+    @Test
+    fun `given spaceship - when changeSpaceshipDirection called - then spaceship not moved`() {
+        // given
+        val game = Game(Screen(ScreenSize(10, 10)), 0, 0)
+        game.registerSpaceshipForUser(mock<UserHandler>(), UserId(1))
+        val spaceship = game.pointsOnScreen.filterIsInstance<Spaceship>().first()
+        spaceship.position = Position(5, 5)
+        spaceship.direction = Direction.UP
+
+        // when
+        game.changeSpaceshipDirection(spaceship, Direction.RIGHT)
+
+        // then
+        assertEquals(Position(5, 5), spaceship.position)
+    }
+
     @Test
     fun `given spaceship - when moveSpaceship called - then screen updated`() {
         // given
