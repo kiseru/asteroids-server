@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
 import org.mockito.kotlin.any
+import org.mockito.kotlin.atLeastOnce
 import org.mockito.kotlin.eq
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.timeout
@@ -105,7 +106,12 @@ class UserHandlerTest {
         // given
         val reader = mock<BufferedReader>()
         val writer = mock<PrintWriter>()
+
+        val game = mock<Game>()
+
         val room = mock<Room>()
+        whenever(room.game).thenReturn(game)
+
         val spaceship = mockSpaceship()
         whenever(room.isFull).thenReturn(false)
         whenever(room.isGameFinished).thenReturn(false, true)
@@ -122,7 +128,7 @@ class UserHandlerTest {
         verify(writer).println("Your ID is 1")
         verify(writer).println("Good luck, Commander!")
         verify(writer).println("Unknown command")
-        verify(spaceship).direction = Direction.UP
+        verify(game).changeSpaceshipDirection(eq(spaceship), eq(Direction.UP))
     }
 
     @Test
@@ -250,7 +256,7 @@ class UserHandlerTest {
         runUserHandlerUntilFinished(userHandler)
 
         // then
-        verify(game).changeSpaceshipDirection(eq(spaceship), eq(direction))
+        verify(game, atLeastOnce()).changeSpaceshipDirection(eq(spaceship), eq(direction))
         verify(writer).println("success")
     }
 

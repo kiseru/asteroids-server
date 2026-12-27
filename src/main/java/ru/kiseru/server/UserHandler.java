@@ -56,10 +56,10 @@ public final class UserHandler {
             } catch (InterruptedException e) {
                 e.printStackTrace();
             }
-            spaceship.setDirection(Direction.UP);
+            game = room.getGame();
+            game.changeSpaceshipDirection(spaceship, Direction.UP);
             while (!room.isGameFinished() && spaceship.getStatus() == Spaceship.Status.ALIVE) {
                 String userMessage = reader.readLine();
-                game = room.getGame();
                 switch (userMessage) {
                     case "go" -> {
                         game.moveSpaceship(spaceship);
