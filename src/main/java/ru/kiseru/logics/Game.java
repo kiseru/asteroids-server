@@ -76,6 +76,16 @@ public class Game {
     }
 
     /**
+     * Перемещает корабль на один шаг в текущем направлении и обновляет состояние игры
+     *
+     * @param spaceship - корабль, который совершает шаг
+     */
+    public void moveSpaceship(Spaceship spaceship) {
+        spaceship.go();
+        refresh();
+    }
+
+    /**
      * Выполняет один шаг игрового цикла: обновляет экран, проверяет столкновения всех кораблей и отрисовывает объекты
      */
     public synchronized void refresh() {

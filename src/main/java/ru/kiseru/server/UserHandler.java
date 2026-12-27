@@ -59,8 +59,7 @@ public final class UserHandler {
                 var game = room.getGame();
                 switch (userMessage) {
                     case "go" -> {
-                        spaceship.go();
-                        game.refresh();
+                        game.moveSpaceship(spaceship);
                         sendMessage(Integer.toString(getScore()));
                     }
                     case "left" -> {

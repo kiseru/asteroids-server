@@ -712,4 +712,156 @@ class GameTest {
         // then
         assertEquals(0, callbackCalls.get())
     }
+
+    @ParameterizedTest
+    @CsvSource(
+        "UP, 5, 4",
+        "RIGHT, 6, 5",
+        "DOWN, 5, 6",
+        "LEFT, 4, 5",
+    )
+    fun `given spaceship with direction - when moveSpaceship called - then spaceship moved one step ahead`(
+        direction: Direction,
+        expectedX: Int,
+        expectedY: Int,
+    ) {
+        // given
+        val game = Game(Screen(ScreenSize(10, 10)), 0, 0)
+        game.registerSpaceshipForUser(mock<UserHandler>(), UserId(1))
+        val spaceship = game.pointsOnScreen.filterIsInstance<Spaceship>().first()
+        spaceship.position = Position(5, 5)
+        spaceship.direction = direction
+
+        // when
+        game.moveSpaceship(spaceship)
+
+        // then
+        assertEquals(Position(expectedX, expectedY), spaceship.position)
+    }
+
+    @Test
+    fun `given spaceship - when moveSpaceship called - then screen updated`() {
+        // given
+        val screen = mock<Screen>()
+        whenever(screen.size).thenReturn(ScreenSize(10, 10))
+        val game = Game(screen, 0, 0)
+        val spaceship = Spaceship(Position(5, 5), UserId(1)).apply { direction = Direction.RIGHT }
+
+        // when
+        game.moveSpaceship(spaceship)
+
+        // then
+        verify(screen).update()
+    }
+
+    @Test
+    fun `given spaceship - when moveSpaceship called - then spaceship rendered on screen`() {
+        // given
+        val screen = Screen(ScreenSize(10, 10))
+        val game = Game(screen, 0, 0)
+        game.registerSpaceshipForUser(mock<UserHandler>(), UserId(1))
+        val spaceship = game.pointsOnScreen.filterIsInstance<Spaceship>().first()
+        spaceship.position = Position(5, 5)
+        spaceship.direction = Direction.RIGHT
+
+        // when
+        game.moveSpaceship(spaceship)
+
+        // then
+        val lines = screen.display().split("\n")
+        assertEquals("1", lines[4].split("\t")[5])
+    }
+
+    @Test
+    fun `given garbage ahead of spaceship - when moveSpaceship called - then garbage collected and score increased`() {
+        // given
+        val game = Game(Screen(ScreenSize(10, 10)), 5, 0)
+        game.registerSpaceshipForUser(mock<UserHandler>(), UserId(1))
+        val spaceship = game.pointsOnScreen.filterIsInstance<Spaceship>().first()
+        spaceship.position = Position(5, 5)
+        spaceship.direction = Direction.RIGHT
+        val garbage = Garbage(Position(6, 5))
+        game.pointsOnScreen.add(garbage)
+
+        // when
+        game.moveSpaceship(spaceship)
+
+        // then
+        assertEquals(Position(6, 5), spaceship.position)
+        assertFalse(garbage.isVisible)
+        assertEquals(10, spaceship.score.value())
+    }
+
+    @Test
+    fun `given asteroid ahead of spaceship - when moveSpaceship called - then asteroid hidden and score decreased`() {
+        // given
+        val game = Game(Screen(ScreenSize(10, 10)), 0, 0)
+        game.registerSpaceshipForUser(mock<UserHandler>(), UserId(1))
+        val spaceship = game.pointsOnScreen.filterIsInstance<Spaceship>().first()
+        spaceship.position = Position(5, 5)
+        spaceship.direction = Direction.RIGHT
+        val asteroid = Asteroid(Position(6, 5))
+        game.pointsOnScreen.add(asteroid)
+
+        // when
+        game.moveSpaceship(spaceship)
+
+        // then
+        assertEquals(Position(6, 5), spaceship.position)
+        assertFalse(asteroid.isVisible)
+        assertEquals(-50, spaceship.score.value())
+    }
+
+    @Test
+    fun `given spaceship facing wall - when moveSpaceship called - then spaceship moved back inside and score decreased`() {
+        // given
+        val game = Game(Screen(ScreenSize(10, 10)), 0, 0)
+        game.registerSpaceshipForUser(mock<UserHandler>(), UserId(1))
+        val spaceship = game.pointsOnScreen.filterIsInstance<Spaceship>().first()
+        spaceship.position = Position(1, 5)
+        spaceship.direction = Direction.LEFT
+
+        // when
+        game.moveSpaceship(spaceship)
+
+        // then
+        assertEquals(Position(1, 5), spaceship.position)
+        assertEquals(-50, spaceship.score.value())
+        assertEquals(Spaceship.Status.DESTROYED, spaceship.status)
+    }
+
+    @Test
+    fun `given game with one garbage and callback - when moveSpaceship collects last garbage - then callback invoked`() {
+        // given
+        val callbackCalls = AtomicInteger()
+        val game = Game(Screen(ScreenSize(10, 10)), 1, 0) { callbackCalls.incrementAndGet() }
+        game.registerSpaceshipForUser(mock<UserHandler>(), UserId(1))
+        val spaceship = game.pointsOnScreen.filterIsInstance<Spaceship>().first()
+        spaceship.position = Position(5, 5)
+        spaceship.direction = Direction.RIGHT
+        game.pointsOnScreen.add(Garbage(Position(6, 5)))
+
+        // when
+        game.moveSpaceship(spaceship)
+
+        // then
+        assertEquals(1, callbackCalls.get())
+    }
+
+    @Test
+    fun `given spaceship with no obstacles ahead - when moveSpaceship called - then spaceship stays alive`() {
+        // given
+        val game = Game(Screen(ScreenSize(10, 10)), 0, 0)
+        game.registerSpaceshipForUser(mock<UserHandler>(), UserId(1))
+        val spaceship = game.pointsOnScreen.filterIsInstance<Spaceship>().first()
+        spaceship.position = Position(5, 5)
+        spaceship.direction = Direction.RIGHT
+
+        // when
+        game.moveSpaceship(spaceship)
+
+        // then
+        assertEquals(0, spaceship.score.value())
+        assertEquals(Spaceship.Status.ALIVE, spaceship.status)
+    }
 }

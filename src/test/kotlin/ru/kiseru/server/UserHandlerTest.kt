@@ -216,8 +216,7 @@ class UserHandlerTest {
         runUserHandlerUntilFinished(userHandler)
 
         // then
-        verify(spaceship).go()
-        verify(game).refresh()
+        verify(game).moveSpaceship(eq(spaceship))
         verify(writer).println("100")
     }
 
