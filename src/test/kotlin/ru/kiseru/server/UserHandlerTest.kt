@@ -87,13 +87,19 @@ class UserHandlerTest {
     fun `given alive spaceship - when died - then spaceship destroyed and death messages sent`() {
         // given
         val writer = mock<PrintWriter>()
-        val userHandler = createUserHandler(writer = writer)
-        val spaceship = mockSpaceship()
-        userHandler.setSpaceship(spaceship)
+
         val game = mock<Game>()
 
+        val room = mock<Room>()
+        whenever(room.game)
+            .thenReturn(game)
+
+        val userHandler = createUserHandler(writer = writer, room = room)
+        val spaceship = mockSpaceship()
+        userHandler.setSpaceship(spaceship)
+
         // when
-        userHandler.died(game)
+        userHandler.died()
 
         // then
         verify(game).destroySpaceship(eq(spaceship))
