@@ -269,4 +269,18 @@ public class Game {
     public Steps incrementSpaceshipSteps(Spaceship spaceship) {
         return spaceship.incrementSteps();
     }
+
+    /**
+     * Возвращает текущее количество очков переданного корабля
+     *
+     * @param spaceship - корабль, для которого запрашивается счёт
+     * @return количество очков корабля или {@code 0}, если корабль равен {@code null}
+     */
+    public int getSpaceshipScore(Spaceship spaceship) {
+        if (spaceship == null) {
+            return 0;
+        }
+
+        return spaceship.getScore().value();
+    }
 }

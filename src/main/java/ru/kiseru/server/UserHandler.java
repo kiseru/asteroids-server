@@ -31,10 +31,16 @@ public final class UserHandler {
     }
 
     public int getScore() {
-        if (spaceship == null) {
+        if (room == null) {
             return 0;
         }
-        return spaceship.getScore().value();
+
+        var game = room.getGame();
+        if (game == null) {
+            return 0;
+        }
+
+        return game.getSpaceshipScore(spaceship);
     }
 
     public void run() {

@@ -989,4 +989,57 @@ class GameTest {
         assertEquals(2, second.value)
         assertEquals(2, spaceship.steps.value)
     }
+
+    @Test
+    fun `given null spaceship - when getSpaceshipScore called - then zero returned`() {
+        // given
+        val game = Game(Screen(ScreenSize(10, 10)), 0, 0)
+
+        // when
+        val actual = game.getSpaceshipScore(null)
+
+        // then
+        assertEquals(0, actual)
+    }
+
+    @Test
+    fun `given spaceship with default score - when getSpaceshipScore called - then zero returned`() {
+        // given
+        val game = Game(Screen(ScreenSize(10, 10)), 0, 0)
+        val spaceship = Spaceship(Position(5, 5), UserId(1))
+
+        // when
+        val actual = game.getSpaceshipScore(spaceship)
+
+        // then
+        assertEquals(0, actual)
+    }
+
+    @Test
+    fun `given spaceship with positive score - when getSpaceshipScore called - then score returned`() {
+        // given
+        val game = Game(Screen(ScreenSize(10, 10)), 0, 0)
+        val spaceship = Spaceship(Position(5, 5), UserId(1))
+        spaceship.score = Score(30)
+
+        // when
+        val actual = game.getSpaceshipScore(spaceship)
+
+        // then
+        assertEquals(30, actual)
+    }
+
+    @Test
+    fun `given spaceship with negative score - when getSpaceshipScore called - then score returned`() {
+        // given
+        val game = Game(Screen(ScreenSize(10, 10)), 0, 0)
+        val spaceship = Spaceship(Position(5, 5), UserId(1))
+        spaceship.score = Score(-50)
+
+        // when
+        val actual = game.getSpaceshipScore(spaceship)
+
+        // then
+        assertEquals(-50, actual)
+    }
 }

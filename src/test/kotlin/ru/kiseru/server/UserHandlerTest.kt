@@ -31,12 +31,20 @@ class UserHandlerTest {
     @Test
     fun `given userHandler with spaceship - when score requested - then spaceship score returned`() {
         // given
-        val userHandler = createUserHandler()
-
         val userId = UserId(1)
         val spaceship = Spaceship(Position(1, 1), userId)
         spaceship.score = Score(100)
-        userHandler.setSpaceship(spaceship)
+
+        val game = mock<Game>()
+        whenever(game.getSpaceshipScore(eq(spaceship)))
+            .thenReturn(100)
+
+        val room = mock<Room>()
+        whenever(room.game)
+            .thenReturn(game)
+
+        val userHandler = createUserHandler(room = room)
+        userHandler.spaceship = spaceship
 
         // when
         val actual = userHandler.score
@@ -88,14 +96,17 @@ class UserHandlerTest {
         // given
         val writer = mock<PrintWriter>()
 
+        val spaceship = mockSpaceship()
+
         val game = mock<Game>()
+        whenever(game.getSpaceshipScore(eq(spaceship)))
+            .thenReturn(100)
 
         val room = mock<Room>()
         whenever(room.game)
             .thenReturn(game)
 
         val userHandler = createUserHandler(writer = writer, room = room)
-        val spaceship = mockSpaceship()
         userHandler.setSpaceship(spaceship)
 
         // when
@@ -221,15 +232,23 @@ class UserHandlerTest {
         // given
         val reader = mock<BufferedReader>()
         val writer = mock<PrintWriter>()
-        val room = mock<Room>()
-        val game = mock<Game>()
+
         val spaceship = mockSpaceship()
+
+        val game = mock<Game>()
+        whenever(game.getSpaceshipScore(eq(spaceship)))
+            .thenReturn(100)
+
+        val room = mock<Room>()
+        whenever(room.game)
+            .thenReturn(game)
+
         whenever(room.isFull).thenReturn(false)
         whenever(room.isGameFinished).thenReturn(false, true)
         whenever(room.game).thenReturn(game)
         whenever(reader.readLine()).thenReturn("go")
         val userHandler = createUserHandler(reader, writer, room)
-        userHandler.setSpaceship(spaceship)
+        userHandler.spaceship = spaceship
 
         // when
         runUserHandlerUntilFinished(userHandler)
