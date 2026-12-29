@@ -107,7 +107,7 @@ class UserHandlerTest {
             .thenReturn(game)
 
         val userHandler = createUserHandler(writer = writer, room = room)
-        userHandler.setSpaceship(spaceship)
+        userHandler.spaceship = spaceship
 
         // when
         userHandler.died()
@@ -134,7 +134,7 @@ class UserHandlerTest {
         whenever(room.isGameFinished).thenReturn(false, true)
         whenever(reader.readLine()).thenReturn("unknown")
         val userHandler = createUserHandler(reader, writer, room)
-        userHandler.setSpaceship(spaceship)
+        userHandler.spaceship = spaceship
 
         // when
         runUserHandlerUntilFinished(userHandler)
@@ -173,7 +173,7 @@ class UserHandlerTest {
         whenever(actualRoom.isGameFinished).thenReturn(false, true)
         whenever(reader.readLine()).thenReturn("unknown")
         val userHandler = UserHandler(reader, mock(), initialRoom, User(UserId(1), "alice"))
-        userHandler.setSpaceship(spaceship)
+        userHandler.spaceship = spaceship
 
         // when
         runUserHandlerUntilFinished(userHandler)
@@ -193,7 +193,7 @@ class UserHandlerTest {
         whenever(room.isGameFinished).thenReturn(false, true)
         whenever(reader.readLine()).thenReturn("unknown")
         val userHandler = createUserHandler(reader, writer, room)
-        userHandler.setSpaceship(spaceship)
+        userHandler.spaceship = spaceship
 
         // when
         runUserHandlerUntilFinished(userHandler)
@@ -217,7 +217,7 @@ class UserHandlerTest {
         whenever(room.isGameFinished).thenReturn(false, true)
         whenever(reader.readLine()).thenReturn("unknown")
         val userHandler = createUserHandler(reader, mock(), room)
-        userHandler.setSpaceship(spaceship)
+        userHandler.spaceship = spaceship
 
         // when
         runUserHandlerUntilFinished(userHandler)
@@ -275,7 +275,7 @@ class UserHandlerTest {
         whenever(room.game).thenReturn(game)
         whenever(reader.readLine()).thenReturn(command)
         val userHandler = createUserHandler(reader, writer, room)
-        userHandler.setSpaceship(spaceship)
+        userHandler.spaceship = spaceship
 
         // when
         runUserHandlerUntilFinished(userHandler)
@@ -301,7 +301,7 @@ class UserHandlerTest {
         whenever(room.isGameFinished).thenReturn(false, true)
         whenever(reader.readLine()).thenReturn("isAsteroid")
         val userHandler = createUserHandler(reader, writer, room)
-        userHandler.setSpaceship(spaceship)
+        userHandler.spaceship = spaceship
 
         // when
         runUserHandlerUntilFinished(userHandler)
@@ -326,7 +326,7 @@ class UserHandlerTest {
         whenever(room.isGameFinished).thenReturn(false, true)
         whenever(reader.readLine()).thenReturn("isGarbage")
         val userHandler = createUserHandler(reader, writer, room)
-        userHandler.setSpaceship(spaceship)
+        userHandler.spaceship = spaceship
 
         // when
         runUserHandlerUntilFinished(userHandler)
@@ -351,7 +351,7 @@ class UserHandlerTest {
         whenever(room.isGameFinished).thenReturn(false, true)
         whenever(reader.readLine()).thenReturn("isWall")
         val userHandler = createUserHandler(reader, writer, room)
-        userHandler.setSpaceship(spaceship)
+        userHandler.spaceship = spaceship
 
         // when
         runUserHandlerUntilFinished(userHandler)
@@ -375,7 +375,7 @@ class UserHandlerTest {
 
         val userId = UserId(1)
         val spaceship = Spaceship(Position(1, 1500), userId)
-        userHandler.setSpaceship(spaceship)
+        userHandler.spaceship = spaceship
 
         // when
         runUserHandlerUntilFinished(userHandler)
