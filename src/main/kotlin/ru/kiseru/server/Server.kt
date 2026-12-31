@@ -1,15 +1,17 @@
 package ru.kiseru.server
 
+import ru.kiseru.server.generator.impl.IdGeneratorImpl
+import ru.kiseru.server.room.Room
 import java.net.ServerSocket
 import java.util.Scanner
 import java.util.concurrent.CopyOnWriteArrayList
-import ru.kiseru.server.room.Room
 
 class Server(private val port: Int) {
 
     fun up() {
         val server = ServerSocket(port)
-        val connectionReceiver = ConnectionReceiver(server)
+        val idGenerator = IdGeneratorImpl(INITIAL_ID)
+        val connectionReceiver = ConnectionReceiver(server, idGenerator)
         Thread(connectionReceiver::handle).start()
         val sc = Scanner(System.`in`)
         while (true) {
@@ -21,6 +23,9 @@ class Server(private val port: Int) {
     }
 
     companion object {
+
+        private const val INITIAL_ID = 1L
+
         private val rooms: MutableList<Room> = CopyOnWriteArrayList()
         private var notFullRoom = Room()
 
