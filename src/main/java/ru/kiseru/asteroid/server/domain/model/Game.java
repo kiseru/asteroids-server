@@ -5,7 +5,6 @@ import ru.kiseru.asteroid.server.domain.model.vo.Direction;
 import ru.kiseru.asteroid.server.domain.model.vo.Position;
 import ru.kiseru.asteroid.server.domain.model.vo.ScreenSize;
 import ru.kiseru.asteroid.server.domain.model.vo.Steps;
-import ru.kiseru.asteroid.server.infrastructure.network.UserHandler;
 import ru.kiseru.asteroid.server.infrastructure.presentation.Screen;
 
 import java.util.ArrayList;
@@ -61,16 +60,16 @@ public class Game {
     }
 
     /**
-     * Создает корабль на свободных координатах, привязывает его к пользователю и регистрирует в игре
+     * Создает корабль на свободных координатах и регистрирует его в игре
      *
-     * @param userHandler - юзер, для которого регистрируется корабль
      * @param userId - идентификатор пользователя, которому принадлежит корабль
+     * @return созданный и зарегистрированный корабль
      */
-    public void registerSpaceshipForUser(UserHandler userHandler, UserId userId) {
+    public Spaceship registerSpaceship(UserId userId) {
         var spaceship = new Spaceship(generateUniqueRandomCoordinates(), userId);
-        userHandler.setSpaceship(spaceship);
         this.pointsOnScreen.add(spaceship);
         spaceships.add(spaceship);
+        return spaceship;
     }
 
     /**

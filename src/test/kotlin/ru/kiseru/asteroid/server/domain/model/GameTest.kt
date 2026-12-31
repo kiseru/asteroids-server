@@ -7,7 +7,6 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
-import org.mockito.kotlin.argumentCaptor
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
@@ -16,7 +15,6 @@ import ru.kiseru.asteroid.server.domain.model.vo.Direction
 import ru.kiseru.asteroid.server.domain.model.vo.Position
 import ru.kiseru.asteroid.server.domain.model.vo.Score
 import ru.kiseru.asteroid.server.domain.model.vo.ScreenSize
-import ru.kiseru.asteroid.server.infrastructure.network.UserHandler
 import ru.kiseru.asteroid.server.infrastructure.presentation.Screen
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.atomic.AtomicBoolean
@@ -88,56 +86,74 @@ class GameTest {
     }
 
     @Test
-    fun `given userHandler - when spaceship registered - then spaceship passed to userHandler`() {
+    fun `given userId - when registerSpaceship called - then spaceship belongs to user`() {
         // given
         val game = Game(Screen(ScreenSize(10, 10)), 1, 1)
-        val userHandler = mock<UserHandler>()
         val userId = UserId(1)
 
         // when
-        game.registerSpaceshipForUser(userHandler, userId)
+        val spaceship = game.registerSpaceship(userId)
 
         // then
-        val captor = argumentCaptor<Spaceship>()
-        verify(userHandler).setSpaceship(captor.capture())
-        val spaceship = captor.firstValue
+        assertEquals(userId, spaceship.userId)
+    }
+
+    @Test
+    fun `given userId - when registerSpaceship called - then spaceship is spaceship type`() {
+        // given
+        val game = Game(Screen(ScreenSize(10, 10)), 1, 1)
+        val userId = UserId(1)
+
+        // when
+        val spaceship = game.registerSpaceship(userId)
+
+        // then
         assertEquals(Type.SPACESHIP, spaceship.type)
     }
 
     @Test
-    fun `given userHandler - when spaceship registered - then spaceship added to points on screen`() {
+    fun `given game - when registerSpaceship called - then spaceship added to points on screen`() {
         // given
         val game = Game(Screen(ScreenSize(10, 10)), 2, 2)
-        val userHandler = mock<UserHandler>()
         val userId = UserId(1)
 
         // when
-        game.registerSpaceshipForUser(userHandler, userId)
+        val spaceship = game.registerSpaceship(userId)
 
         // then
-        val captor = argumentCaptor<Spaceship>()
-        verify(userHandler).setSpaceship(captor.capture())
-        assertTrue(game.pointsOnScreen.contains(captor.firstValue))
+        assertTrue(game.pointsOnScreen.contains(spaceship))
     }
 
     @Test
-    fun `given userHandler - when spaceship registered - then spaceship not collide with other points`() {
+    fun `given game with other points - when registerSpaceship called - then spaceship not collide with other points`() {
         // given
         val game = Game(Screen(ScreenSize(10, 10)), 4, 4)
-        val userHandler = mock<UserHandler>()
         val userId = UserId(1)
 
         // when
-        game.registerSpaceshipForUser(userHandler, userId)
+        val spaceship = game.registerSpaceship(userId)
 
         // then
-        val captor = argumentCaptor<Spaceship>()
-        verify(userHandler).setSpaceship(captor.capture())
-        val spaceshipCoordinates = captor.firstValue.position
         val otherCoordinates = game.pointsOnScreen
             .filter { it.type != Type.SPACESHIP }
             .map { it.position }
-        assertFalse(otherCoordinates.contains(spaceshipCoordinates))
+        assertFalse(otherCoordinates.contains(spaceship.position))
+    }
+
+    @Test
+    fun `given game - when registerSpaceship called - then spaceship registered in game`() {
+        // given
+        val game = Game(Screen(ScreenSize(10, 10)), 0, 0)
+        val userId = UserId(1)
+
+        // when
+        val spaceship = game.registerSpaceship(userId)
+        spaceship.position = Position(5, 5)
+        game.pointsOnScreen.add(Asteroid(Position(5, 5)))
+        game.refresh()
+
+        // then
+        assertEquals(-50, spaceship.score.value())
     }
 
     @Test
@@ -205,9 +221,7 @@ class GameTest {
     fun `given alive spaceship - when isAnyoneAlive called - then true returned`() {
         // given
         val game = Game(Screen(ScreenSize(10, 10)), 1, 1)
-        val userHandler = mock<UserHandler>()
-        val userId = UserId(1)
-        game.registerSpaceshipForUser(userHandler, userId)
+        game.registerSpaceship(UserId(1))
 
         // when
         val actual = game.isAnyoneAlive
@@ -220,9 +234,7 @@ class GameTest {
     fun `given destroyed spaceship - when isAnyoneAlive called - then false returned`() {
         // given
         val game = Game(Screen(ScreenSize(10, 10)), 1, 1)
-        val userHandler = mock<UserHandler>()
-        val userId = UserId(1)
-        game.registerSpaceshipForUser(userHandler, userId)
+        game.registerSpaceship(UserId(1))
         game.pointsOnScreen.filterIsInstance<Spaceship>().first().destroy()
 
         // when
@@ -236,8 +248,8 @@ class GameTest {
     fun `given two spaceships one destroyed - when isAnyoneAlive called - then true returned`() {
         // given
         val game = Game(Screen(ScreenSize(10, 10)), 1, 1)
-        game.registerSpaceshipForUser(mock<UserHandler>(), UserId(1))
-        game.registerSpaceshipForUser(mock<UserHandler>(), UserId(2))
+        game.registerSpaceship(UserId(1))
+        game.registerSpaceship(UserId(2))
         game.pointsOnScreen.filterIsInstance<Spaceship>().first().destroy()
 
         // when
@@ -502,7 +514,7 @@ class GameTest {
     fun `given asteroid at spaceship position - when refresh called - then asteroid hidden and spaceship score decreased`() {
         // given
         val game = Game(Screen(ScreenSize(10, 10)), 0, 0)
-        game.registerSpaceshipForUser(mock<UserHandler>(), UserId(1))
+        game.registerSpaceship(UserId(1))
         val spaceship = game.pointsOnScreen.filterIsInstance<Spaceship>().first()
         spaceship.position = Position(5, 5)
         val asteroid = Asteroid(Position(5, 5))
@@ -520,7 +532,7 @@ class GameTest {
     fun `given positive score and asteroid at spaceship position - when refresh called - then score decreased but spaceship alive`() {
         // given
         val game = Game(Screen(ScreenSize(10, 10)), 0, 0)
-        game.registerSpaceshipForUser(mock<UserHandler>(), UserId(1))
+        game.registerSpaceship(UserId(1))
         val spaceship = game.pointsOnScreen.filterIsInstance<Spaceship>().first()
         spaceship.position = Position(5, 5)
         spaceship.score = Score(50)
@@ -538,7 +550,7 @@ class GameTest {
     fun `given garbage at spaceship position - when refresh called - then garbage hidden and spaceship score increased`() {
         // given
         val game = Game(Screen(ScreenSize(10, 10)), 5, 0)
-        game.registerSpaceshipForUser(mock<UserHandler>(), UserId(1))
+        game.registerSpaceship(UserId(1))
         val spaceship = game.pointsOnScreen.filterIsInstance<Spaceship>().first()
         spaceship.position = Position(5, 5)
         val garbage = Garbage(Position(5, 5))
@@ -557,7 +569,7 @@ class GameTest {
     fun `given invisible asteroid at spaceship position - when refresh called - then spaceship score unchanged`() {
         // given
         val game = Game(Screen(ScreenSize(10, 10)), 0, 0)
-        game.registerSpaceshipForUser(mock<UserHandler>(), UserId(1))
+        game.registerSpaceship(UserId(1))
         val spaceship = game.pointsOnScreen.filterIsInstance<Spaceship>().first()
         spaceship.position = Position(5, 5)
         val asteroid = Asteroid(Position(5, 5))
@@ -576,7 +588,7 @@ class GameTest {
     fun `given invisible garbage at spaceship position - when refresh called - then garbage not collected`() {
         // given
         val game = Game(Screen(ScreenSize(10, 10)), 5, 0)
-        game.registerSpaceshipForUser(mock<UserHandler>(), UserId(1))
+        game.registerSpaceship(UserId(1))
         val spaceship = game.pointsOnScreen.filterIsInstance<Spaceship>().first()
         spaceship.position = Position(5, 5)
         val garbage = Garbage(Position(5, 5))
@@ -595,7 +607,7 @@ class GameTest {
     fun `given another spaceship at spaceship position - when refresh called - then no collision happens`() {
         // given
         val game = Game(Screen(ScreenSize(10, 10)), 0, 0)
-        game.registerSpaceshipForUser(mock<UserHandler>(), UserId(1))
+        game.registerSpaceship(UserId(1))
         val spaceship = game.pointsOnScreen.filterIsInstance<Spaceship>().first()
         spaceship.position = Position(5, 5)
         val anotherSpaceship = Spaceship(Position(5, 5), UserId(2))
@@ -614,7 +626,7 @@ class GameTest {
     fun `given spaceship without collisions - when refresh called - then spaceship state unchanged`() {
         // given
         val game = Game(Screen(ScreenSize(10, 10)), 0, 0)
-        game.registerSpaceshipForUser(mock<UserHandler>(), UserId(1))
+        game.registerSpaceship(UserId(1))
         val spaceship = game.pointsOnScreen.filterIsInstance<Spaceship>().first()
         spaceship.position = Position(5, 5)
         spaceship.direction = Direction.RIGHT
@@ -644,7 +656,7 @@ class GameTest {
     ) {
         // given
         val game = Game(Screen(ScreenSize(10, 10)), 0, 0)
-        game.registerSpaceshipForUser(mock<UserHandler>(), UserId(1))
+        game.registerSpaceship(UserId(1))
         val spaceship = game.pointsOnScreen.filterIsInstance<Spaceship>().first()
         spaceship.position = Position(x, y)
         spaceship.direction = direction
@@ -662,7 +674,7 @@ class GameTest {
     fun `given spaceship out of bounds and asteroid at same position - when refresh called - then only asteroid collision applied`() {
         // given
         val game = Game(Screen(ScreenSize(10, 10)), 0, 0)
-        game.registerSpaceshipForUser(mock<UserHandler>(), UserId(1))
+        game.registerSpaceship(UserId(1))
         val spaceship = game.pointsOnScreen.filterIsInstance<Spaceship>().first()
         spaceship.position = Position(11, 5)
         spaceship.direction = Direction.RIGHT
@@ -683,7 +695,7 @@ class GameTest {
         // given
         val callbackCalls = AtomicInteger()
         val game = Game(Screen(ScreenSize(10, 10)), 1, 0) { callbackCalls.incrementAndGet() }
-        game.registerSpaceshipForUser(mock<UserHandler>(), UserId(1))
+        game.registerSpaceship(UserId(1))
         val spaceship = game.pointsOnScreen.filterIsInstance<Spaceship>().first()
         spaceship.position = Position(5, 5)
         game.pointsOnScreen.add(Garbage(Position(5, 5)))
@@ -700,7 +712,7 @@ class GameTest {
         // given
         val callbackCalls = AtomicInteger()
         val game = Game(Screen(ScreenSize(10, 10)), 2, 0) { callbackCalls.incrementAndGet() }
-        game.registerSpaceshipForUser(mock<UserHandler>(), UserId(1))
+        game.registerSpaceship(UserId(1))
         val spaceship = game.pointsOnScreen.filterIsInstance<Spaceship>().first()
         spaceship.position = Position(5, 5)
         game.pointsOnScreen.add(Garbage(Position(5, 5)))
@@ -726,7 +738,7 @@ class GameTest {
     ) {
         // given
         val game = Game(Screen(ScreenSize(10, 10)), 0, 0)
-        game.registerSpaceshipForUser(mock<UserHandler>(), UserId(1))
+        game.registerSpaceship(UserId(1))
         val spaceship = game.pointsOnScreen.filterIsInstance<Spaceship>().first()
         spaceship.position = Position(5, 5)
         spaceship.direction = direction
@@ -745,7 +757,7 @@ class GameTest {
     ) {
         // given
         val game = Game(Screen(ScreenSize(10, 10)), 0, 0)
-        game.registerSpaceshipForUser(mock<UserHandler>(), UserId(1))
+        game.registerSpaceship(UserId(1))
         val spaceship = game.pointsOnScreen.filterIsInstance<Spaceship>().first()
         spaceship.direction = Direction.UP
 
@@ -760,7 +772,7 @@ class GameTest {
     fun `given spaceship - when changeSpaceshipDirection called - then spaceship not moved`() {
         // given
         val game = Game(Screen(ScreenSize(10, 10)), 0, 0)
-        game.registerSpaceshipForUser(mock<UserHandler>(), UserId(1))
+        game.registerSpaceship(UserId(1))
         val spaceship = game.pointsOnScreen.filterIsInstance<Spaceship>().first()
         spaceship.position = Position(5, 5)
         spaceship.direction = Direction.UP
@@ -792,7 +804,7 @@ class GameTest {
         // given
         val screen = Screen(ScreenSize(10, 10))
         val game = Game(screen, 0, 0)
-        game.registerSpaceshipForUser(mock<UserHandler>(), UserId(1))
+        game.registerSpaceship(UserId(1))
         val spaceship = game.pointsOnScreen.filterIsInstance<Spaceship>().first()
         spaceship.position = Position(5, 5)
         spaceship.direction = Direction.RIGHT
@@ -809,7 +821,7 @@ class GameTest {
     fun `given garbage ahead of spaceship - when moveSpaceship called - then garbage collected and score increased`() {
         // given
         val game = Game(Screen(ScreenSize(10, 10)), 5, 0)
-        game.registerSpaceshipForUser(mock<UserHandler>(), UserId(1))
+        game.registerSpaceship(UserId(1))
         val spaceship = game.pointsOnScreen.filterIsInstance<Spaceship>().first()
         spaceship.position = Position(5, 5)
         spaceship.direction = Direction.RIGHT
@@ -829,7 +841,7 @@ class GameTest {
     fun `given asteroid ahead of spaceship - when moveSpaceship called - then asteroid hidden and score decreased`() {
         // given
         val game = Game(Screen(ScreenSize(10, 10)), 0, 0)
-        game.registerSpaceshipForUser(mock<UserHandler>(), UserId(1))
+        game.registerSpaceship(UserId(1))
         val spaceship = game.pointsOnScreen.filterIsInstance<Spaceship>().first()
         spaceship.position = Position(5, 5)
         spaceship.direction = Direction.RIGHT
@@ -849,7 +861,7 @@ class GameTest {
     fun `given spaceship facing wall - when moveSpaceship called - then spaceship moved back inside and score decreased`() {
         // given
         val game = Game(Screen(ScreenSize(10, 10)), 0, 0)
-        game.registerSpaceshipForUser(mock<UserHandler>(), UserId(1))
+        game.registerSpaceship(UserId(1))
         val spaceship = game.pointsOnScreen.filterIsInstance<Spaceship>().first()
         spaceship.position = Position(1, 5)
         spaceship.direction = Direction.LEFT
@@ -868,7 +880,7 @@ class GameTest {
         // given
         val callbackCalls = AtomicInteger()
         val game = Game(Screen(ScreenSize(10, 10)), 1, 0) { callbackCalls.incrementAndGet() }
-        game.registerSpaceshipForUser(mock<UserHandler>(), UserId(1))
+        game.registerSpaceship(UserId(1))
         val spaceship = game.pointsOnScreen.filterIsInstance<Spaceship>().first()
         spaceship.position = Position(5, 5)
         spaceship.direction = Direction.RIGHT
@@ -885,7 +897,7 @@ class GameTest {
     fun `given spaceship with no obstacles ahead - when moveSpaceship called - then spaceship stays alive`() {
         // given
         val game = Game(Screen(ScreenSize(10, 10)), 0, 0)
-        game.registerSpaceshipForUser(mock<UserHandler>(), UserId(1))
+        game.registerSpaceship(UserId(1))
         val spaceship = game.pointsOnScreen.filterIsInstance<Spaceship>().first()
         spaceship.position = Position(5, 5)
         spaceship.direction = Direction.RIGHT

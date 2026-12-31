@@ -2,6 +2,7 @@ package ru.kiseru.asteroid.server.room;
 
 import ru.kiseru.asteroid.server.domain.model.Game;
 import ru.kiseru.asteroid.server.domain.model.Spaceship;
+import ru.kiseru.asteroid.server.domain.model.user.UserId;
 import ru.kiseru.asteroid.server.domain.model.vo.ScreenSize;
 import ru.kiseru.asteroid.server.infrastructure.network.Server;
 import ru.kiseru.asteroid.server.infrastructure.network.UserHandler;
@@ -87,7 +88,7 @@ public final class Room {
         synchronized (this) {
             status = Status.GAMING;
             game = new Game(new Screen(new ScreenSize(30, 30)), 150, 50, this::notifyAllGarbageCollected);
-            userHandlers.forEach(userHandler -> game.registerSpaceshipForUser(userHandler, userHandler.getUser().id()));
+            userHandlers.forEach(userHandler -> registerSpaceshipForUser(userHandler, userHandler.getUser().id()));
             userHandlers.forEach(userHandler -> userHandler.sendMessage("start"));
             notifyAll();
         }
@@ -117,6 +118,17 @@ public final class Room {
 
     public Game getGame() {
         return game;
+    }
+
+    /**
+     * Создает корабль для пользователя и привязывает его к обработчику пользователя
+     *
+     * @param userHandler - обработчик пользователя, для которого регистрируется корабль
+     * @param userId - идентификатор пользователя, которому принадлежит корабль
+     */
+    private void registerSpaceshipForUser(UserHandler userHandler, UserId userId) {
+        var spaceship = game.registerSpaceship(userId);
+        userHandler.setSpaceship(spaceship);
     }
 
     private enum Status {
