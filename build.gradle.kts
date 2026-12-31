@@ -14,7 +14,7 @@ java {
 }
 
 application {
-    mainClass = "ru.kiseru.AppKt"
+    mainClass = "ru.kiseru.asteroid.server.AppKt"
 }
 
 repositories {
