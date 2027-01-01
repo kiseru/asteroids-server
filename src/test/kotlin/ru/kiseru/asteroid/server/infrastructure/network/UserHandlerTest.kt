@@ -366,7 +366,7 @@ class UserHandlerTest {
         val reader = mock<BufferedReader>()
         val writer = mock<PrintWriter>()
         val room = mock<Room>()
-        val game = Game(Screen(ScreenSize(5, 5)), 1, 1)
+        val game = Game(Screen(ScreenSize(5, 5)), 1, 1) {}
         whenever(room.isFull).thenReturn(false)
         whenever(room.isGameFinished).thenReturn(false)
         whenever(room.game).thenReturn(game)

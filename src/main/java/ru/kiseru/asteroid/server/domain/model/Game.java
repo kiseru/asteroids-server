@@ -24,16 +24,6 @@ public class Game {
     private final Runnable onAllGarbageCollected;
 
     /**
-     * Конструктор создания игровой сессии
-     * @param screen - экран
-     * @param garbageNumber - количество мусора для первоначальной генерации
-     * @param asteroidNumber - количество астероидов для первоначальной генерации
-     */
-    public Game(Screen screen, int garbageNumber, int asteroidNumber) {
-        this(screen, garbageNumber, asteroidNumber, () -> {});
-    }
-
-    /**
      * Конструктор создания игровой сессии с обработчиком сбора всего мусора
      * @param screen - экран
      * @param garbageNumber - количество мусора для первоначальной генерации
