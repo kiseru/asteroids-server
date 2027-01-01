@@ -21,9 +21,7 @@ class Server(private val port: Int) {
                     val message = it.game?.let { game ->
                         it.screen?.let { screen ->
                             val points = synchronized(game) { game.pointsOnScreen.toList() }
-                            screen.update()
-                            points.forEach(screen::drawPoint)
-                            screen.display()
+                            screen.display(points)
                         }
                     }
                         ?: "Game has not started"

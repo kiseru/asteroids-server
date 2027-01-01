@@ -8,6 +8,7 @@ import ru.kiseru.asteroid.server.domain.model.vo.Position;
 import ru.kiseru.asteroid.server.domain.model.vo.ScreenSize;
 
 import java.util.Arrays;
+import java.util.List;
 
 public class Screen {
 
@@ -17,7 +18,6 @@ public class Screen {
     public Screen(ScreenSize size) {
         this.size = size;
         mainMatrix = new String[size.height() + 2][size.width() + 2];
-        generateClearScreen();
     }
 
     /**
@@ -26,7 +26,7 @@ public class Screen {
      *
      * @param point - точка, которую нужно отобразить
      */
-    public void drawPoint(Point point) {
+    private void drawPoint(Point point) {
         if (point instanceof Asteroid a) {
             if (a.isVisible()) {
                 draw(a.getPosition(), "A");
@@ -57,16 +57,25 @@ public class Screen {
     }
 
     /**
-     * Обновляет экран
+     * Очищает экран, рисует на нём переданные точки и возвращает текстовое представление поля
+     *
+     * @param points - точки, которые нужно отобразить на экране
+     * @return текстовое представление экрана
      */
-    public synchronized void update() {
+    public synchronized String display(List<Point> points) {
         generateClearScreen();
+        for (var point : points) {
+            drawPoint(point);
+        }
+        return drawField();
     }
 
     /**
-     * Отображает экран
+     * Собирает видимую область поля в текстовое представление, разделяя ячейки табуляцией
+     *
+     * @return текстовое представление видимой области экрана
      */
-    public synchronized String display() {
+    private String drawField() {
         StringBuilder result = new StringBuilder();
         for (int i = 1; i < size.height() + 1; i++) {
             for (int j = 1; j < size.width() + 1; j++) {
@@ -78,6 +87,9 @@ public class Screen {
         return result.toString();
     }
 
+    /**
+     * Заполняет матрицу экрана: внешний контур символами "*", внутреннюю область - символами "."
+     */
     private void generateClearScreen() {
         for (int i = 0; i < size.height() + 2; i++) {
             if (i == 0 || i == size.height() + 1) {

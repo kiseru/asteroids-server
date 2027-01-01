@@ -42,7 +42,7 @@ class ScreenTest {
         val screen = Screen(ScreenSize(width, height))
 
         // when
-        val result = screen.display()
+        val result = screen.display(emptyList())
 
         // then
         val row = (1..width).joinToString("") { ".\t" } + "\n"
@@ -51,108 +51,108 @@ class ScreenTest {
     }
 
     @Test
-    fun `given visible asteroid and garbage at same position - when drawPoint called - then symbol AG drawn on screen`() {
+    fun `given visible asteroid and garbage at same position - when display called - then symbol AG drawn on screen`() {
         // given
         val screen = Screen(ScreenSize(1, 1))
 
         val position = Position(1, 1)
         val asteroid = Asteroid(position)
         val garbage = Garbage(position)
+        val points = listOf(asteroid, garbage)
 
         // when
-        screen.drawPoint(asteroid)
-        screen.drawPoint(garbage)
+        val result = screen.display(points)
 
         // then
-        val lines = screen.display().split("\n")
+        val lines = result.split("\n")
         assertEquals("A|G", lines[0].split("\t")[0])
     }
 
     @Test
-    fun `given visible asteroid - when drawPoint called - then symbol A drawn on screen`() {
+    fun `given visible asteroid - when display called - then symbol A drawn on screen`() {
         // given
         val screen = Screen(ScreenSize(1, 1))
         val asteroid = Asteroid(Position(1, 1))
 
         // when
-        screen.drawPoint(asteroid)
+        val result = screen.display(listOf(asteroid))
 
         // then
-        val lines = screen.display().split("\n")
+        val lines = result.split("\n")
         assertEquals("A", lines[0].split("\t")[0])
     }
 
     @Test
-    fun `given invisible asteroid - when drawPoint called - then nothing drawn on screen`() {
+    fun `given invisible asteroid - when display called - then nothing drawn on screen`() {
         // given
         val screen = Screen(ScreenSize(1, 1))
         val asteroid = Asteroid(Position(1, 1))
         asteroid.crash()
 
         // when
-        screen.drawPoint(asteroid)
+        val result = screen.display(listOf(asteroid))
 
         // then
-        val lines = screen.display().split("\n")
+        val lines = result.split("\n")
         assertEquals(".", lines[0].split("\t")[0])
     }
 
 
     @Test
-    fun `given visible garbage - when drawPoint called - then symbol G drawn on screen`() {
+    fun `given visible garbage - when display called - then symbol G drawn on screen`() {
         // given
         val screen = Screen(ScreenSize(1, 1))
         val garbage = Garbage(Position(1, 1))
 
         // when
-        screen.drawPoint(garbage)
+        val result = screen.display(listOf(garbage))
 
         // then
-        val lines = screen.display().split("\n")
+        val lines = result.split("\n")
         assertEquals("G", lines[0].split("\t")[0])
     }
 
     @Test
-    fun `given invisible garbage - when drawPoint called - then nothing drawn on screen`() {
+    fun `given invisible garbage - when display called - then nothing drawn on screen`() {
         // given
         val screen = Screen(ScreenSize(1, 1))
         val garbage = Garbage(Position(1, 1))
         garbage.crash()
 
         // when
-        screen.drawPoint(garbage)
+        val result = screen.display(listOf(garbage))
 
         // then
-        val lines = screen.display().split("\n")
+        val lines = result.split("\n")
         assertEquals(".", lines[0].split("\t")[0])
     }
 
     @Test
-    fun `given visible spaceship - when drawPoint called - then owner id drawn on screen`() {
+    fun `given visible spaceship - when display called - then owner id drawn on screen`() {
         // given
         val screen = Screen(ScreenSize(1, 1))
         val spaceship = Spaceship(Position(1, 1), UserId(1))
 
         // when
-        screen.drawPoint(spaceship)
+        val result = screen.display(listOf(spaceship))
 
         // then
-        val lines = screen.display().split("\n")
+        val lines = result.split("\n")
         assertEquals("1", lines[0].split("\t")[0])
     }
 
     @Test
-    fun `given invisible spaceship - when drawPoint called - then nothing drawn on screen`() {
+    fun `given invisible spaceship - when display called - then nothing drawn on screen`() {
         // given
         val screen = Screen(ScreenSize(1, 1))
         val spaceship = Spaceship(Position(1, 1), UserId(1))
         spaceship.destroy()
 
         // when
-        screen.drawPoint(spaceship)
+        val result = screen.display(listOf(spaceship))
 
         // then
-        val lines = screen.display().split("\n")
+        val lines = result.split("\n")
         assertEquals(".", lines[0].split("\t")[0])
     }
 }
