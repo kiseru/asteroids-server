@@ -19,9 +19,10 @@ class GameTest {
     fun `given screen and counts - when game created - then garbage and asteroids generated`() {
         // given
         val screenSize = ScreenSize(10, 10)
+        val gameField = GameField(screenSize)
 
         // when
-        val game = Game(screenSize, 3, 2) {}
+        val game = Game(gameField, 3, 2) {}
 
         // then
         assertEquals(3, game.pointsOnScreen.count { it.type == Type.GARBAGE })
@@ -32,9 +33,10 @@ class GameTest {
     fun `given screen and counts - when game created - then all coordinates unique and within screen bounds`() {
         // given
         val screenSize = ScreenSize(10, 10)
+        val gameField = GameField(screenSize)
 
         // when
-        val game = Game(screenSize, 4, 3) {}
+        val game = Game(gameField, 4, 3) {}
 
         // then
         val coordinates = game.pointsOnScreen.map { it.position }
@@ -46,9 +48,10 @@ class GameTest {
     fun `given screen and counts - when game created - then garbage number stored`() {
         // given
         val screenSize = ScreenSize(10, 10)
+        val gameField = GameField(screenSize)
 
         // when
-        val game = Game(screenSize, 7, 1) {}
+        val game = Game(gameField, 7, 1) {}
 
         // then
         assertEquals(7, game.garbageNumber)
@@ -58,9 +61,10 @@ class GameTest {
     fun `given screen - when game created without garbage and asteroids - then points list is empty`() {
         // given
         val screenSize = ScreenSize(10, 10)
+        val gameField = GameField(screenSize)
 
         // when
-        val game = Game(screenSize, 0, 0) {}
+        val game = Game(gameField, 0, 0) {}
 
         // then
         assertTrue(game.pointsOnScreen.isEmpty())
@@ -69,7 +73,7 @@ class GameTest {
     @Test
     fun `given userId - when registerSpaceship called - then spaceship belongs to user`() {
         // given
-        val game = Game(ScreenSize(10, 10), 1, 1) {}
+        val game = Game(GameField(ScreenSize(10, 10)), 1, 1) {}
         val userId = UserId(1)
 
         // when
@@ -82,7 +86,7 @@ class GameTest {
     @Test
     fun `given userId - when registerSpaceship called - then spaceship is spaceship type`() {
         // given
-        val game = Game(ScreenSize(10, 10), 1, 1) {}
+        val game = Game(GameField(ScreenSize(10, 10)), 1, 1) {}
         val userId = UserId(1)
 
         // when
@@ -95,7 +99,7 @@ class GameTest {
     @Test
     fun `given game - when registerSpaceship called - then spaceship added to points on screen`() {
         // given
-        val game = Game(ScreenSize(10, 10), 2, 2) {}
+        val game = Game(GameField(ScreenSize(10, 10)), 2, 2) {}
         val userId = UserId(1)
 
         // when
@@ -108,7 +112,7 @@ class GameTest {
     @Test
     fun `given game with other points - when registerSpaceship called - then spaceship not collide with other points`() {
         // given
-        val game = Game(ScreenSize(10, 10), 4, 4) {}
+        val game = Game(GameField(ScreenSize(10, 10)), 4, 4) {}
         val userId = UserId(1)
 
         // when
@@ -124,7 +128,7 @@ class GameTest {
     @Test
     fun `given game - when registerSpaceship called - then spaceship registered in game`() {
         // given
-        val game = Game(ScreenSize(10, 10), 0, 0) {}
+        val game = Game(GameField(ScreenSize(10, 10)), 0, 0) {}
         val userId = UserId(1)
 
         // when
@@ -140,7 +144,7 @@ class GameTest {
     @Test
     fun `given alive spaceship - when isAnyoneAlive called - then true returned`() {
         // given
-        val game = Game(ScreenSize(10, 10), 1, 1) {}
+        val game = Game(GameField(ScreenSize(10, 10)), 1, 1) {}
         game.registerSpaceship(UserId(1))
 
         // when
@@ -153,7 +157,7 @@ class GameTest {
     @Test
     fun `given destroyed spaceship - when isAnyoneAlive called - then false returned`() {
         // given
-        val game = Game(ScreenSize(10, 10), 1, 1) {}
+        val game = Game(GameField(ScreenSize(10, 10)), 1, 1) {}
         game.registerSpaceship(UserId(1))
         game.pointsOnScreen.filterIsInstance<Spaceship>().first().destroy()
 
@@ -167,7 +171,7 @@ class GameTest {
     @Test
     fun `given two spaceships one destroyed - when isAnyoneAlive called - then true returned`() {
         // given
-        val game = Game(ScreenSize(10, 10), 1, 1) {}
+        val game = Game(GameField(ScreenSize(10, 10)), 1, 1) {}
         game.registerSpaceship(UserId(1))
         game.registerSpaceship(UserId(2))
         game.pointsOnScreen.filterIsInstance<Spaceship>().first().destroy()
@@ -182,7 +186,7 @@ class GameTest {
     @Test
     fun `given game without spaceships - when isAnyoneAlive called - then false returned`() {
         // given
-        val game = Game(ScreenSize(10, 10), 1, 1) {}
+        val game = Game(GameField(ScreenSize(10, 10)), 1, 1) {}
 
         // when & then
         assertFalse(game::isAnyoneAlive)
@@ -191,7 +195,7 @@ class GameTest {
     @Test
     fun `given game - when increment called first time - then one returned`() {
         // given
-        val game = Game(ScreenSize(10, 10), 1, 1) {}
+        val game = Game(GameField(ScreenSize(10, 10)), 1, 1) {}
 
         // when
         val actual = game.incrementCollectedGarbageCount()
@@ -203,7 +207,7 @@ class GameTest {
     @Test
     fun `given game - when increment called twice - then counters incremented sequentially`() {
         // given
-        val game = Game(ScreenSize(10, 10), 1, 1) {}
+        val game = Game(GameField(ScreenSize(10, 10)), 1, 1) {}
 
         // when
         val first = game.incrementCollectedGarbageCount()
@@ -217,7 +221,7 @@ class GameTest {
     @Test
     fun `given asteroid directly ahead of spaceship - when isAsteroidAheadOf called - then true returned`() {
         // given
-        val game = Game(ScreenSize(10, 10), 0, 0) {}
+        val game = Game(GameField(ScreenSize(10, 10)), 0, 0) {}
         val spaceship = Spaceship(Position(5, 5), UserId(1)).apply { direction = Direction.RIGHT }
         game.pointsOnScreen.add(Asteroid(Position(6, 5)))
 
@@ -231,7 +235,7 @@ class GameTest {
     @Test
     fun `given asteroid behind spaceship - when isAsteroidAheadOf called - then false returned`() {
         // given
-        val game = Game(ScreenSize(10, 10), 0, 0) {}
+        val game = Game(GameField(ScreenSize(10, 10)), 0, 0) {}
         val spaceship = Spaceship(Position(5, 5), UserId(1)).apply { direction = Direction.RIGHT }
         game.pointsOnScreen.add(Asteroid(Position(4, 5)))
 
@@ -245,7 +249,7 @@ class GameTest {
     @Test
     fun `given asteroid ahead in vertical direction - when isAsteroidAheadOf called - then true returned`() {
         // given
-        val game = Game(ScreenSize(10, 10), 0, 0) {}
+        val game = Game(GameField(ScreenSize(10, 10)), 0, 0) {}
         val spaceship = Spaceship(Position(5, 5), UserId(1)).apply { direction = Direction.DOWN }
         game.pointsOnScreen.add(Asteroid(Position(5, 6)))
 
@@ -259,7 +263,7 @@ class GameTest {
     @Test
     fun `given only garbage ahead of spaceship - when isAsteroidAheadOf called - then false returned`() {
         // given
-        val game = Game(ScreenSize(10, 10), 0, 0) {}
+        val game = Game(GameField(ScreenSize(10, 10)), 0, 0) {}
         val spaceship = Spaceship(Position(5, 5), UserId(1)).apply { direction = Direction.RIGHT }
         game.pointsOnScreen.add(Garbage(Position(6, 5)))
 
@@ -273,7 +277,7 @@ class GameTest {
     @Test
     fun `given garbage directly ahead of spaceship - when isGarbageAheadOf called - then true returned`() {
         // given
-        val game = Game(ScreenSize(10, 10), 0, 0) {}
+        val game = Game(GameField(ScreenSize(10, 10)), 0, 0) {}
         val spaceship = Spaceship(Position(5, 5), UserId(1)).apply { direction = Direction.LEFT }
         game.pointsOnScreen.add(Garbage(Position(4, 5)))
 
@@ -287,7 +291,7 @@ class GameTest {
     @Test
     fun `given garbage behind spaceship - when isGarbageAheadOf called - then false returned`() {
         // given
-        val game = Game(ScreenSize(10, 10), 0, 0) {}
+        val game = Game(GameField(ScreenSize(10, 10)), 0, 0) {}
         val spaceship = Spaceship(Position(5, 5), UserId(1)).apply { direction = Direction.LEFT }
         game.pointsOnScreen.add(Garbage(Position(6, 5)))
 
@@ -301,7 +305,7 @@ class GameTest {
     @Test
     fun `given garbage ahead in vertical direction - when isGarbageAheadOf called - then true returned`() {
         // given
-        val game = Game(ScreenSize(10, 10), 0, 0) {}
+        val game = Game(GameField(ScreenSize(10, 10)), 0, 0) {}
         val spaceship = Spaceship(Position(5, 5), UserId(1)).apply { direction = Direction.UP }
         game.pointsOnScreen.add(Garbage(Position(5, 4)))
 
@@ -315,7 +319,7 @@ class GameTest {
     @Test
     fun `given only asteroid ahead of spaceship - when isGarbageAheadOf called - then false returned`() {
         // given
-        val game = Game(ScreenSize(10, 10), 0, 0) {}
+        val game = Game(GameField(ScreenSize(10, 10)), 0, 0) {}
         val spaceship = Spaceship(Position(5, 5), UserId(1)).apply { direction = Direction.LEFT }
         game.pointsOnScreen.add(Asteroid(Position(4, 5)))
 
@@ -329,7 +333,7 @@ class GameTest {
     @Test
     fun `given spaceship at top edge facing up - when isWallAheadOf called - then true returned`() {
         // given
-        val game = Game(ScreenSize(10, 10), 0, 0) {}
+        val game = Game(GameField(ScreenSize(10, 10)), 0, 0) {}
         val spaceship = Spaceship(Position(5, 1), UserId(1)).apply { direction = Direction.UP }
 
         // when
@@ -342,7 +346,7 @@ class GameTest {
     @Test
     fun `given spaceship not at top edge facing up - when isWallAheadOf called - then false returned`() {
         // given
-        val game = Game(ScreenSize(10, 10), 0, 0) {}
+        val game = Game(GameField(ScreenSize(10, 10)), 0, 0) {}
         val spaceship = Spaceship(Position(5, 2), UserId(1)).apply { direction = Direction.UP }
 
         // when
@@ -355,7 +359,7 @@ class GameTest {
     @Test
     fun `given spaceship at right edge facing right - when isWallAheadOf called - then true returned`() {
         // given
-        val game = Game(ScreenSize(10, 10), 0, 0) {}
+        val game = Game(GameField(ScreenSize(10, 10)), 0, 0) {}
         val spaceship = Spaceship(Position(10, 5), UserId(1)).apply { direction = Direction.RIGHT }
 
         // when
@@ -368,7 +372,7 @@ class GameTest {
     @Test
     fun `given spaceship not at right edge facing right - when isWallAheadOf called - then false returned`() {
         // given
-        val game = Game(ScreenSize(10, 10), 0, 0) {}
+        val game = Game(GameField(ScreenSize(10, 10)), 0, 0) {}
         val spaceship = Spaceship(Position(9, 5), UserId(1)).apply { direction = Direction.RIGHT }
 
         // when
@@ -381,7 +385,7 @@ class GameTest {
     @Test
     fun `given spaceship at bottom edge facing down - when isWallAheadOf called - then true returned`() {
         // given
-        val game = Game(ScreenSize(10, 10), 0, 0) {}
+        val game = Game(GameField(ScreenSize(10, 10)), 0, 0) {}
         val spaceship = Spaceship(Position(5, 10), UserId(1)).apply { direction = Direction.DOWN }
 
         // when
@@ -394,7 +398,7 @@ class GameTest {
     @Test
     fun `given spaceship not at bottom edge facing down - when isWallAheadOf called - then false returned`() {
         // given
-        val game = Game(ScreenSize(10, 10), 0, 0) {}
+        val game = Game(GameField(ScreenSize(10, 10)), 0, 0) {}
         val spaceship = Spaceship(Position(5, 9), UserId(1)).apply { direction = Direction.DOWN }
 
         // when
@@ -407,7 +411,7 @@ class GameTest {
     @Test
     fun `given spaceship at left edge facing left - when isWallAheadOf called - then true returned`() {
         // given
-        val game = Game(ScreenSize(10, 10), 0, 0) {}
+        val game = Game(GameField(ScreenSize(10, 10)), 0, 0) {}
         val spaceship = Spaceship(Position(1, 5), UserId(1)).apply { direction = Direction.LEFT }
 
         // when
@@ -420,7 +424,7 @@ class GameTest {
     @Test
     fun `given spaceship not at left edge facing left - when isWallAheadOf called - then false returned`() {
         // given
-        val game = Game(ScreenSize(10, 10), 0, 0) {}
+        val game = Game(GameField(ScreenSize(10, 10)), 0, 0) {}
         val spaceship = Spaceship(Position(2, 5), UserId(1)).apply { direction = Direction.LEFT }
 
         // when
@@ -433,7 +437,7 @@ class GameTest {
     @Test
     fun `given asteroid at spaceship position - when refresh called - then asteroid hidden and spaceship score decreased`() {
         // given
-        val game = Game(ScreenSize(10, 10), 0, 0) {}
+        val game = Game(GameField(ScreenSize(10, 10)), 0, 0) {}
         game.registerSpaceship(UserId(1))
         val spaceship = game.pointsOnScreen.filterIsInstance<Spaceship>().first()
         spaceship.position = Position(5, 5)
@@ -451,7 +455,7 @@ class GameTest {
     @Test
     fun `given positive score and asteroid at spaceship position - when refresh called - then score decreased but spaceship alive`() {
         // given
-        val game = Game(ScreenSize(10, 10), 0, 0) {}
+        val game = Game(GameField(ScreenSize(10, 10)), 0, 0) {}
         game.registerSpaceship(UserId(1))
         val spaceship = game.pointsOnScreen.filterIsInstance<Spaceship>().first()
         spaceship.position = Position(5, 5)
@@ -469,7 +473,7 @@ class GameTest {
     @Test
     fun `given garbage at spaceship position - when refresh called - then garbage hidden and spaceship score increased`() {
         // given
-        val game = Game(ScreenSize(10, 10), 5, 0) {}
+        val game = Game(GameField(ScreenSize(10, 10)), 5, 0) {}
         game.registerSpaceship(UserId(1))
         val spaceship = game.pointsOnScreen.filterIsInstance<Spaceship>().first()
         spaceship.position = Position(5, 5)
@@ -488,7 +492,7 @@ class GameTest {
     @Test
     fun `given invisible asteroid at spaceship position - when refresh called - then spaceship score unchanged`() {
         // given
-        val game = Game(ScreenSize(10, 10), 0, 0) {}
+        val game = Game(GameField(ScreenSize(10, 10)), 0, 0) {}
         game.registerSpaceship(UserId(1))
         val spaceship = game.pointsOnScreen.filterIsInstance<Spaceship>().first()
         spaceship.position = Position(5, 5)
@@ -507,7 +511,7 @@ class GameTest {
     @Test
     fun `given invisible garbage at spaceship position - when refresh called - then garbage not collected`() {
         // given
-        val game = Game(ScreenSize(10, 10), 5, 0) {}
+        val game = Game(GameField(ScreenSize(10, 10)), 5, 0) {}
         game.registerSpaceship(UserId(1))
         val spaceship = game.pointsOnScreen.filterIsInstance<Spaceship>().first()
         spaceship.position = Position(5, 5)
@@ -526,7 +530,7 @@ class GameTest {
     @Test
     fun `given another spaceship at spaceship position - when refresh called - then no collision happens`() {
         // given
-        val game = Game(ScreenSize(10, 10), 0, 0) {}
+        val game = Game(GameField(ScreenSize(10, 10)), 0, 0) {}
         game.registerSpaceship(UserId(1))
         val spaceship = game.pointsOnScreen.filterIsInstance<Spaceship>().first()
         spaceship.position = Position(5, 5)
@@ -545,7 +549,7 @@ class GameTest {
     @Test
     fun `given spaceship without collisions - when refresh called - then spaceship state unchanged`() {
         // given
-        val game = Game(ScreenSize(10, 10), 0, 0) {}
+        val game = Game(GameField(ScreenSize(10, 10)), 0, 0) {}
         game.registerSpaceship(UserId(1))
         val spaceship = game.pointsOnScreen.filterIsInstance<Spaceship>().first()
         spaceship.position = Position(5, 5)
@@ -575,7 +579,7 @@ class GameTest {
         expectedY: Int,
     ) {
         // given
-        val game = Game(ScreenSize(10, 10), 0, 0) {}
+        val game = Game(GameField(ScreenSize(10, 10)), 0, 0) {}
         game.registerSpaceship(UserId(1))
         val spaceship = game.pointsOnScreen.filterIsInstance<Spaceship>().first()
         spaceship.position = Position(x, y)
@@ -593,7 +597,7 @@ class GameTest {
     @Test
     fun `given spaceship out of bounds and asteroid at same position - when refresh called - then only asteroid collision applied`() {
         // given
-        val game = Game(ScreenSize(10, 10), 0, 0) {}
+        val game = Game(GameField(ScreenSize(10, 10)), 0, 0) {}
         game.registerSpaceship(UserId(1))
         val spaceship = game.pointsOnScreen.filterIsInstance<Spaceship>().first()
         spaceship.position = Position(11, 5)
@@ -614,7 +618,7 @@ class GameTest {
     fun `given game with one garbage and callback - when last garbage collected - then callback invoked`() {
         // given
         val callbackCalls = AtomicInteger()
-        val game = Game(ScreenSize(10, 10), 1, 0) { callbackCalls.incrementAndGet() }
+        val game = Game(GameField(ScreenSize(10, 10)), 1, 0) { callbackCalls.incrementAndGet() }
         game.registerSpaceship(UserId(1))
         val spaceship = game.pointsOnScreen.filterIsInstance<Spaceship>().first()
         spaceship.position = Position(5, 5)
@@ -631,7 +635,7 @@ class GameTest {
     fun `given game with two garbage and callback - when only one garbage collected - then callback not invoked`() {
         // given
         val callbackCalls = AtomicInteger()
-        val game = Game(ScreenSize(10, 10), 2, 0) { callbackCalls.incrementAndGet() }
+        val game = Game(GameField(ScreenSize(10, 10)), 2, 0) { callbackCalls.incrementAndGet() }
         game.registerSpaceship(UserId(1))
         val spaceship = game.pointsOnScreen.filterIsInstance<Spaceship>().first()
         spaceship.position = Position(5, 5)
@@ -657,7 +661,7 @@ class GameTest {
         expectedY: Int,
     ) {
         // given
-        val game = Game(ScreenSize(10, 10), 0, 0) {}
+        val game = Game(GameField(ScreenSize(10, 10)), 0, 0) {}
         game.registerSpaceship(UserId(1))
         val spaceship = game.pointsOnScreen.filterIsInstance<Spaceship>().first()
         spaceship.position = Position(5, 5)
@@ -676,7 +680,7 @@ class GameTest {
         direction: Direction,
     ) {
         // given
-        val game = Game(ScreenSize(10, 10), 0, 0) {}
+        val game = Game(GameField(ScreenSize(10, 10)), 0, 0) {}
         game.registerSpaceship(UserId(1))
         val spaceship = game.pointsOnScreen.filterIsInstance<Spaceship>().first()
         spaceship.direction = Direction.UP
@@ -691,7 +695,7 @@ class GameTest {
     @Test
     fun `given spaceship - when changeSpaceshipDirection called - then spaceship not moved`() {
         // given
-        val game = Game(ScreenSize(10, 10), 0, 0) {}
+        val game = Game(GameField(ScreenSize(10, 10)), 0, 0) {}
         game.registerSpaceship(UserId(1))
         val spaceship = game.pointsOnScreen.filterIsInstance<Spaceship>().first()
         spaceship.position = Position(5, 5)
@@ -707,7 +711,7 @@ class GameTest {
     @Test
     fun `given garbage ahead of spaceship - when moveSpaceship called - then garbage collected and score increased`() {
         // given
-        val game = Game(ScreenSize(10, 10), 5, 0) {}
+        val game = Game(GameField(ScreenSize(10, 10)), 5, 0) {}
         game.registerSpaceship(UserId(1))
         val spaceship = game.pointsOnScreen.filterIsInstance<Spaceship>().first()
         spaceship.position = Position(5, 5)
@@ -727,7 +731,7 @@ class GameTest {
     @Test
     fun `given asteroid ahead of spaceship - when moveSpaceship called - then asteroid hidden and score decreased`() {
         // given
-        val game = Game(ScreenSize(10, 10), 0, 0) {}
+        val game = Game(GameField(ScreenSize(10, 10)), 0, 0) {}
         game.registerSpaceship(UserId(1))
         val spaceship = game.pointsOnScreen.filterIsInstance<Spaceship>().first()
         spaceship.position = Position(5, 5)
@@ -747,7 +751,7 @@ class GameTest {
     @Test
     fun `given spaceship facing wall - when moveSpaceship called - then spaceship moved back inside and score decreased`() {
         // given
-        val game = Game(ScreenSize(10, 10), 0, 0) {}
+        val game = Game(GameField(ScreenSize(10, 10)), 0, 0) {}
         game.registerSpaceship(UserId(1))
         val spaceship = game.pointsOnScreen.filterIsInstance<Spaceship>().first()
         spaceship.position = Position(1, 5)
@@ -766,7 +770,7 @@ class GameTest {
     fun `given game with one garbage and callback - when moveSpaceship collects last garbage - then callback invoked`() {
         // given
         val callbackCalls = AtomicInteger()
-        val game = Game(ScreenSize(10, 10), 1, 0) { callbackCalls.incrementAndGet() }
+        val game = Game(GameField(ScreenSize(10, 10)), 1, 0) { callbackCalls.incrementAndGet() }
         game.registerSpaceship(UserId(1))
         val spaceship = game.pointsOnScreen.filterIsInstance<Spaceship>().first()
         spaceship.position = Position(5, 5)
@@ -783,7 +787,7 @@ class GameTest {
     @Test
     fun `given spaceship with no obstacles ahead - when moveSpaceship called - then spaceship stays alive`() {
         // given
-        val game = Game(ScreenSize(10, 10), 0, 0) {}
+        val game = Game(GameField(ScreenSize(10, 10)), 0, 0) {}
         game.registerSpaceship(UserId(1))
         val spaceship = game.pointsOnScreen.filterIsInstance<Spaceship>().first()
         spaceship.position = Position(5, 5)
@@ -800,7 +804,7 @@ class GameTest {
     @Test
     fun `given alive spaceship - when destroySpaceship called - then spaceship destroyed`() {
         // given
-        val game = Game(ScreenSize(10, 10), 0, 0) {}
+        val game = Game(GameField(ScreenSize(10, 10)), 0, 0) {}
         val spaceship = Spaceship(Position(5, 5), UserId(1))
 
         // when
@@ -813,7 +817,7 @@ class GameTest {
     @Test
     fun `given alive spaceship - when destroySpaceship called - then spaceship becomes invisible`() {
         // given
-        val game = Game(ScreenSize(10, 10), 0, 0) {}
+        val game = Game(GameField(ScreenSize(10, 10)), 0, 0) {}
         val spaceship = Spaceship(Position(5, 5), UserId(1))
 
         // when
@@ -826,7 +830,7 @@ class GameTest {
     @Test
     fun `given destroyed spaceship - when destroySpaceship called - then spaceship stays destroyed`() {
         // given
-        val game = Game(ScreenSize(10, 10), 0, 0) {}
+        val game = Game(GameField(ScreenSize(10, 10)), 0, 0) {}
         val spaceship = Spaceship(Position(5, 5), UserId(1))
         spaceship.destroy()
 
@@ -840,7 +844,7 @@ class GameTest {
     @Test
     fun `given null spaceship - when destroySpaceship called - then no exception thrown`() {
         // given
-        val game = Game(ScreenSize(10, 10), 0, 0) {}
+        val game = Game(GameField(ScreenSize(10, 10)), 0, 0) {}
 
         // when & then
         game.destroySpaceship(null)
@@ -849,7 +853,7 @@ class GameTest {
     @Test
     fun `given spaceship - when incrementSpaceshipSteps called - then next steps returned`() {
         // given
-        val game = Game(ScreenSize(10, 10), 0, 0) {}
+        val game = Game(GameField(ScreenSize(10, 10)), 0, 0) {}
         val spaceship = Spaceship(Position(5, 5), UserId(1))
 
         // when
@@ -862,7 +866,7 @@ class GameTest {
     @Test
     fun `given spaceship - when incrementSpaceshipSteps called - then spaceship steps updated`() {
         // given
-        val game = Game(ScreenSize(10, 10), 0, 0) {}
+        val game = Game(GameField(ScreenSize(10, 10)), 0, 0) {}
         val spaceship = Spaceship(Position(5, 5), UserId(1))
 
         // when
@@ -875,7 +879,7 @@ class GameTest {
     @Test
     fun `given spaceship - when incrementSpaceshipSteps called twice - then steps incremented sequentially`() {
         // given
-        val game = Game(ScreenSize(10, 10), 0, 0) {}
+        val game = Game(GameField(ScreenSize(10, 10)), 0, 0) {}
         val spaceship = Spaceship(Position(5, 5), UserId(1))
 
         // when
@@ -891,7 +895,7 @@ class GameTest {
     @Test
     fun `given null spaceship - when getSpaceshipScore called - then zero returned`() {
         // given
-        val game = Game(ScreenSize(10, 10), 0, 0) {}
+        val game = Game(GameField(ScreenSize(10, 10)), 0, 0) {}
 
         // when
         val actual = game.getSpaceshipScore(null)
@@ -903,7 +907,7 @@ class GameTest {
     @Test
     fun `given spaceship with default score - when getSpaceshipScore called - then zero returned`() {
         // given
-        val game = Game(ScreenSize(10, 10), 0, 0) {}
+        val game = Game(GameField(ScreenSize(10, 10)), 0, 0) {}
         val spaceship = Spaceship(Position(5, 5), UserId(1))
 
         // when
@@ -916,7 +920,7 @@ class GameTest {
     @Test
     fun `given spaceship with positive score - when getSpaceshipScore called - then score returned`() {
         // given
-        val game = Game(ScreenSize(10, 10), 0, 0) {}
+        val game = Game(GameField(ScreenSize(10, 10)), 0, 0) {}
         val spaceship = Spaceship(Position(5, 5), UserId(1))
         spaceship.score = Score(30)
 
@@ -930,7 +934,7 @@ class GameTest {
     @Test
     fun `given spaceship with negative score - when getSpaceshipScore called - then score returned`() {
         // given
-        val game = Game(ScreenSize(10, 10), 0, 0) {}
+        val game = Game(GameField(ScreenSize(10, 10)), 0, 0) {}
         val spaceship = Spaceship(Position(5, 5), UserId(1))
         spaceship.score = Score(-50)
 

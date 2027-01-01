@@ -1,6 +1,7 @@
 package ru.kiseru.asteroid.server.room;
 
 import ru.kiseru.asteroid.server.domain.model.Game;
+import ru.kiseru.asteroid.server.domain.model.GameField;
 import ru.kiseru.asteroid.server.domain.model.Spaceship;
 import ru.kiseru.asteroid.server.domain.model.user.UserId;
 import ru.kiseru.asteroid.server.domain.model.vo.ScreenSize;
@@ -90,7 +91,8 @@ public final class Room {
             status = Status.GAMING;
             var screenSize = new ScreenSize(30, 30);
             screenRenderer = new ScreenRenderer(screenSize);
-            game = new Game(screenSize, 150, 50, this::notifyAllGarbageCollected);
+            var gameField = new GameField(screenSize);
+            game = new Game(gameField, 150, 50, this::notifyAllGarbageCollected);
             userHandlers.forEach(userHandler -> registerSpaceshipForUser(userHandler, userHandler.getUser().id()));
             userHandlers.forEach(userHandler -> userHandler.sendMessage("start"));
             notifyAll();

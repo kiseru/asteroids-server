@@ -3,7 +3,6 @@ package ru.kiseru.asteroid.server.domain.model;
 import ru.kiseru.asteroid.server.domain.model.user.UserId;
 import ru.kiseru.asteroid.server.domain.model.vo.Direction;
 import ru.kiseru.asteroid.server.domain.model.vo.Position;
-import ru.kiseru.asteroid.server.domain.model.vo.ScreenSize;
 import ru.kiseru.asteroid.server.domain.model.vo.Steps;
 
 import java.util.ArrayList;
@@ -15,7 +14,7 @@ import java.util.stream.Collectors;
 public class Game {
 
     private final List<Point> pointsOnScreen;
-    private final ScreenSize screenSize;
+    private final GameField gameField;
     private final List<Spaceship> spaceships = new ArrayList<>();
     private final AtomicInteger collectedGarbageCount = new AtomicInteger(0);
     private final int garbageNumber;
@@ -23,14 +22,14 @@ public class Game {
 
     /**
      * Конструктор создания игровой сессии с обработчиком сбора всего мусора
-     * @param screenSize - размер экрана
+     * @param gameField - игровое поле
      * @param garbageNumber - количество мусора для первоначальной генерации
      * @param asteroidNumber - количество астероидов для первоначальной генерации
      * @param onAllGarbageCollected - действие, выполняемое при сборе всего мусора
      */
-    public Game(ScreenSize screenSize, int garbageNumber, int asteroidNumber, Runnable onAllGarbageCollected) {
+    public Game(GameField gameField, int garbageNumber, int asteroidNumber, Runnable onAllGarbageCollected) {
         this.garbageNumber = garbageNumber;
-        this.screenSize = screenSize;
+        this.gameField = gameField;
         this.pointsOnScreen = new ArrayList<>();
         this.onAllGarbageCollected = onAllGarbageCollected;
 
@@ -108,7 +107,7 @@ public class Game {
             ((Crashable) collisionPoint).crash();
         } else {
             // проверка на столкновение со стеной
-            if (!screenSize.isInBounds(spaceship.getPosition())) {
+            if (!gameField.getSize().isInBounds(spaceship.getPosition())) {
                 crash(Type.WALL, spaceship);
             }
         }
@@ -149,7 +148,7 @@ public class Game {
         // если по случайно созданным координатам уже что-то находится (или они ещё не сгенерированы)
         while (randomPosition == null || isGameObjectsContainsCoordinates(randomPosition))
             // генерируем новые координаты
-            randomPosition = new Position(random.nextInt(screenSize.width()) + 1, random.nextInt(screenSize.height()) + 1);
+            randomPosition = new Position(random.nextInt(gameField.getSize().width()) + 1, random.nextInt(gameField.getSize().height()) + 1);
         return randomPosition;
     }
 
@@ -207,8 +206,8 @@ public class Game {
     public boolean isWallAheadOf(Spaceship spaceship) {
         return switch (spaceship.getDirection()) {
             case UP -> spaceship.getY() == 1;
-            case RIGHT -> spaceship.getX() == screenSize.width();
-            case DOWN -> spaceship.getY() == screenSize.height();
+            case RIGHT -> spaceship.getX() == gameField.getSize().width();
+            case DOWN -> spaceship.getY() == gameField.getSize().height();
             case LEFT -> spaceship.getX() == 1;
         };
     }

@@ -13,6 +13,7 @@ import org.mockito.kotlin.timeout
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 import ru.kiseru.asteroid.server.domain.model.Game
+import ru.kiseru.asteroid.server.domain.model.GameField
 import ru.kiseru.asteroid.server.domain.model.Spaceship
 import ru.kiseru.asteroid.server.domain.model.user.User
 import ru.kiseru.asteroid.server.domain.model.user.UserId
@@ -365,7 +366,7 @@ class UserHandlerTest {
         val reader = mock<BufferedReader>()
         val writer = mock<PrintWriter>()
         val room = mock<Room>()
-        val game = Game(ScreenSize(5, 5), 1, 1) {}
+        val game = Game(GameField(ScreenSize(5, 5)), 1, 1) {}
         whenever(room.isFull).thenReturn(false)
         whenever(room.isGameFinished).thenReturn(false)
         whenever(room.game).thenReturn(game)
