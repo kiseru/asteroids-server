@@ -11,7 +11,7 @@ import ru.kiseru.asteroid.server.domain.model.user.UserId
 import ru.kiseru.asteroid.server.domain.model.vo.Position
 import ru.kiseru.asteroid.server.domain.model.vo.ScreenSize
 
-class ScreenTest {
+class ScreenRendererTest {
 
     @ParameterizedTest
     @CsvSource(
@@ -19,12 +19,12 @@ class ScreenTest {
         "1, 1",
         "3, 7",
     )
-    fun `given width and height - when screen created - then dimensions returned`(width: Int, height: Int) {
+    fun `given width and height - when screenRenderer created - then dimensions returned`(width: Int, height: Int) {
         // given
-        val screen = Screen(ScreenSize(width, height))
+        val screenRenderer = ScreenRenderer(ScreenSize(width, height))
 
         // when
-        val actualSize = screen.size
+        val actualSize = screenRenderer.size
 
         // then
         assertEquals(width, actualSize.width())
@@ -37,12 +37,12 @@ class ScreenTest {
         "1, 1",
         "4, 3",
     )
-    fun `given clear screen - when displayed - then interior cells filled with dots`(width: Int, height: Int) {
+    fun `given clear screen - when display called - then interior cells filled with dots`(width: Int, height: Int) {
         // given
-        val screen = Screen(ScreenSize(width, height))
+        val screenRenderer = ScreenRenderer(ScreenSize(width, height))
 
         // when
-        val result = screen.display(emptyList())
+        val result = screenRenderer.display(emptyList())
 
         // then
         val row = (1..width).joinToString("") { ".\t" } + "\n"
@@ -51,9 +51,9 @@ class ScreenTest {
     }
 
     @Test
-    fun `given visible asteroid and garbage at same position - when display called - then symbol AG drawn on screen`() {
+    fun `given visible asteroid and garbage at same position - when display called - then symbol AG drawn by renderer`() {
         // given
-        val screen = Screen(ScreenSize(1, 1))
+        val screenRenderer = ScreenRenderer(ScreenSize(1, 1))
 
         val position = Position(1, 1)
         val asteroid = Asteroid(position)
@@ -61,7 +61,7 @@ class ScreenTest {
         val points = listOf(asteroid, garbage)
 
         // when
-        val result = screen.display(points)
+        val result = screenRenderer.display(points)
 
         // then
         val lines = result.split("\n")
@@ -69,13 +69,13 @@ class ScreenTest {
     }
 
     @Test
-    fun `given visible asteroid - when display called - then symbol A drawn on screen`() {
+    fun `given visible asteroid - when display called - then symbol A drawn by renderer`() {
         // given
-        val screen = Screen(ScreenSize(1, 1))
+        val screenRenderer = ScreenRenderer(ScreenSize(1, 1))
         val asteroid = Asteroid(Position(1, 1))
 
         // when
-        val result = screen.display(listOf(asteroid))
+        val result = screenRenderer.display(listOf(asteroid))
 
         // then
         val lines = result.split("\n")
@@ -83,14 +83,14 @@ class ScreenTest {
     }
 
     @Test
-    fun `given invisible asteroid - when display called - then nothing drawn on screen`() {
+    fun `given invisible asteroid - when display called - then nothing drawn by renderer`() {
         // given
-        val screen = Screen(ScreenSize(1, 1))
+        val screenRenderer = ScreenRenderer(ScreenSize(1, 1))
         val asteroid = Asteroid(Position(1, 1))
         asteroid.crash()
 
         // when
-        val result = screen.display(listOf(asteroid))
+        val result = screenRenderer.display(listOf(asteroid))
 
         // then
         val lines = result.split("\n")
@@ -99,13 +99,13 @@ class ScreenTest {
 
 
     @Test
-    fun `given visible garbage - when display called - then symbol G drawn on screen`() {
+    fun `given visible garbage - when display called - then symbol G drawn by renderer`() {
         // given
-        val screen = Screen(ScreenSize(1, 1))
+        val screenRenderer = ScreenRenderer(ScreenSize(1, 1))
         val garbage = Garbage(Position(1, 1))
 
         // when
-        val result = screen.display(listOf(garbage))
+        val result = screenRenderer.display(listOf(garbage))
 
         // then
         val lines = result.split("\n")
@@ -113,14 +113,14 @@ class ScreenTest {
     }
 
     @Test
-    fun `given invisible garbage - when display called - then nothing drawn on screen`() {
+    fun `given invisible garbage - when display called - then nothing drawn by renderer`() {
         // given
-        val screen = Screen(ScreenSize(1, 1))
+        val screenRenderer = ScreenRenderer(ScreenSize(1, 1))
         val garbage = Garbage(Position(1, 1))
         garbage.crash()
 
         // when
-        val result = screen.display(listOf(garbage))
+        val result = screenRenderer.display(listOf(garbage))
 
         // then
         val lines = result.split("\n")
@@ -128,13 +128,13 @@ class ScreenTest {
     }
 
     @Test
-    fun `given visible spaceship - when display called - then owner id drawn on screen`() {
+    fun `given visible spaceship - when display called - then owner id drawn by renderer`() {
         // given
-        val screen = Screen(ScreenSize(1, 1))
+        val screenRenderer = ScreenRenderer(ScreenSize(1, 1))
         val spaceship = Spaceship(Position(1, 1), UserId(1))
 
         // when
-        val result = screen.display(listOf(spaceship))
+        val result = screenRenderer.display(listOf(spaceship))
 
         // then
         val lines = result.split("\n")
@@ -142,14 +142,14 @@ class ScreenTest {
     }
 
     @Test
-    fun `given invisible spaceship - when display called - then nothing drawn on screen`() {
+    fun `given invisible spaceship - when display called - then nothing drawn by renderer`() {
         // given
-        val screen = Screen(ScreenSize(1, 1))
+        val screenRenderer = ScreenRenderer(ScreenSize(1, 1))
         val spaceship = Spaceship(Position(1, 1), UserId(1))
         spaceship.destroy()
 
         // when
-        val result = screen.display(listOf(spaceship))
+        val result = screenRenderer.display(listOf(spaceship))
 
         // then
         val lines = result.split("\n")

@@ -6,7 +6,7 @@ import ru.kiseru.asteroid.server.domain.model.user.UserId;
 import ru.kiseru.asteroid.server.domain.model.vo.ScreenSize;
 import ru.kiseru.asteroid.server.infrastructure.network.Server;
 import ru.kiseru.asteroid.server.infrastructure.network.UserHandler;
-import ru.kiseru.asteroid.server.infrastructure.presentation.Screen;
+import ru.kiseru.asteroid.server.infrastructure.presentation.ScreenRenderer;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -21,7 +21,7 @@ public final class Room {
 
     private volatile Status status = Status.WAITING_CONNECTIONS;
     private volatile Game game;
-    private volatile Screen screen;
+    private volatile ScreenRenderer screenRenderer;
 
     public synchronized Room addUser(UserHandler userHandler) {
         if (isFull()) return Server.Companion.getNotFullRoom().addUser(userHandler);
@@ -89,7 +89,7 @@ public final class Room {
         synchronized (this) {
             status = Status.GAMING;
             var screenSize = new ScreenSize(30, 30);
-            screen = new Screen(screenSize);
+            screenRenderer = new ScreenRenderer(screenSize);
             game = new Game(screenSize, 150, 50, this::notifyAllGarbageCollected);
             userHandlers.forEach(userHandler -> registerSpaceshipForUser(userHandler, userHandler.getUser().id()));
             userHandlers.forEach(userHandler -> userHandler.sendMessage("start"));
@@ -123,8 +123,8 @@ public final class Room {
         return game;
     }
 
-    public Screen getScreen() {
-        return screen;
+    public ScreenRenderer getScreenRenderer() {
+        return screenRenderer;
     }
 
     /**

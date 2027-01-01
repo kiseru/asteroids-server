@@ -10,12 +10,12 @@ import ru.kiseru.asteroid.server.domain.model.vo.ScreenSize;
 import java.util.Arrays;
 import java.util.List;
 
-public class Screen {
+public class ScreenRenderer {
 
     private final ScreenSize size;
     private final String[][] mainMatrix;
 
-    public Screen(ScreenSize size) {
+    public ScreenRenderer(ScreenSize size) {
         this.size = size;
         mainMatrix = new String[size.height() + 2][size.width() + 2];
     }
