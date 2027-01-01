@@ -17,7 +17,18 @@ class Server(private val port: Int) {
         while (true) {
             when (sc.nextLine()) {
                 "rating" -> rooms.forEach { println(it.rating) }
-                "gamefield" -> rooms.forEach { println(it.game?.screen?.display() ?: "Game has not started yet") }
+                "gamefield" -> rooms.forEach {
+                    val message = it.game?.let { game ->
+                        it.screen?.let { screen ->
+                            val points = synchronized(game) { game.pointsOnScreen.toList() }
+                            screen.update()
+                            points.forEach(screen::drawPoint)
+                            screen.display()
+                        }
+                    }
+                        ?: "Game has not started"
+                    println(message)
+                }
             }
         }
     }

@@ -21,6 +21,7 @@ public final class Room {
 
     private volatile Status status = Status.WAITING_CONNECTIONS;
     private volatile Game game;
+    private volatile Screen screen;
 
     public synchronized Room addUser(UserHandler userHandler) {
         if (isFull()) return Server.Companion.getNotFullRoom().addUser(userHandler);
@@ -87,7 +88,9 @@ public final class Room {
     public void run() {
         synchronized (this) {
             status = Status.GAMING;
-            game = new Game(new Screen(new ScreenSize(30, 30)), 150, 50, this::notifyAllGarbageCollected);
+            var screenSize = new ScreenSize(30, 30);
+            screen = new Screen(screenSize);
+            game = new Game(screenSize, 150, 50, this::notifyAllGarbageCollected);
             userHandlers.forEach(userHandler -> registerSpaceshipForUser(userHandler, userHandler.getUser().id()));
             userHandlers.forEach(userHandler -> userHandler.sendMessage("start"));
             notifyAll();
@@ -118,6 +121,10 @@ public final class Room {
 
     public Game getGame() {
         return game;
+    }
+
+    public Screen getScreen() {
+        return screen;
     }
 
     /**

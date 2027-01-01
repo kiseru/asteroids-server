@@ -5,7 +5,6 @@ import ru.kiseru.asteroid.server.domain.model.vo.Direction;
 import ru.kiseru.asteroid.server.domain.model.vo.Position;
 import ru.kiseru.asteroid.server.domain.model.vo.ScreenSize;
 import ru.kiseru.asteroid.server.domain.model.vo.Steps;
-import ru.kiseru.asteroid.server.infrastructure.presentation.Screen;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -16,7 +15,6 @@ import java.util.stream.Collectors;
 public class Game {
 
     private final List<Point> pointsOnScreen;
-    private final Screen screen;
     private final ScreenSize screenSize;
     private final List<Spaceship> spaceships = new ArrayList<>();
     private final AtomicInteger collectedGarbageCount = new AtomicInteger(0);
@@ -25,15 +23,14 @@ public class Game {
 
     /**
      * Конструктор создания игровой сессии с обработчиком сбора всего мусора
-     * @param screen - экран
+     * @param screenSize - размер экрана
      * @param garbageNumber - количество мусора для первоначальной генерации
      * @param asteroidNumber - количество астероидов для первоначальной генерации
      * @param onAllGarbageCollected - действие, выполняемое при сборе всего мусора
      */
-    public Game(Screen screen, int garbageNumber, int asteroidNumber, Runnable onAllGarbageCollected) {
+    public Game(ScreenSize screenSize, int garbageNumber, int asteroidNumber, Runnable onAllGarbageCollected) {
         this.garbageNumber = garbageNumber;
-        this.screen = screen;
-        this.screenSize = screen.getSize();
+        this.screenSize = screenSize;
         this.pointsOnScreen = new ArrayList<>();
         this.onAllGarbageCollected = onAllGarbageCollected;
 
@@ -83,12 +80,10 @@ public class Game {
     }
 
     /**
-     * Выполняет один шаг игрового цикла: обновляет экран, проверяет столкновения всех кораблей и отрисовывает объекты
+     * Выполняет один шаг игрового цикла: проверяет столкновения всех кораблей с объектами на экране и со стеной
      */
     public synchronized void refresh() {
-        screen.update();
         spaceships.forEach(this::check);
-        pointsOnScreen.forEach(screen::drawPoint);
     }
 
     /**
@@ -113,7 +108,7 @@ public class Game {
             ((Crashable) collisionPoint).crash();
         } else {
             // проверка на столкновение со стеной
-            if (!this.getScreen().getSize().isInBounds(spaceship.getPosition())) {
+            if (!screenSize.isInBounds(spaceship.getPosition())) {
                 crash(Type.WALL, spaceship);
             }
         }
@@ -154,7 +149,7 @@ public class Game {
         // если по случайно созданным координатам уже что-то находится (или они ещё не сгенерированы)
         while (randomPosition == null || isGameObjectsContainsCoordinates(randomPosition))
             // генерируем новые координаты
-            randomPosition = new Position(random.nextInt(screen.getSize().width()) + 1, random.nextInt(screen.getSize().height()) + 1);
+            randomPosition = new Position(random.nextInt(screenSize.width()) + 1, random.nextInt(screenSize.height()) + 1);
         return randomPosition;
     }
 
@@ -165,10 +160,6 @@ public class Game {
 
     public List<Point> getPointsOnScreen() {
         return pointsOnScreen;
-    }
-
-    public Screen getScreen() {
-        return screen;
     }
 
     public int getGarbageNumber() {

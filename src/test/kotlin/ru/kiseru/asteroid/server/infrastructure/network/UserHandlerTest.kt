@@ -21,7 +21,6 @@ import ru.kiseru.asteroid.server.domain.model.vo.Position
 import ru.kiseru.asteroid.server.domain.model.vo.Score
 import ru.kiseru.asteroid.server.domain.model.vo.ScreenSize
 import ru.kiseru.asteroid.server.domain.model.vo.Steps
-import ru.kiseru.asteroid.server.infrastructure.presentation.Screen
 import ru.kiseru.asteroid.server.room.Room
 import java.io.BufferedReader
 import java.io.PrintWriter
@@ -366,7 +365,7 @@ class UserHandlerTest {
         val reader = mock<BufferedReader>()
         val writer = mock<PrintWriter>()
         val room = mock<Room>()
-        val game = Game(Screen(ScreenSize(5, 5)), 1, 1) {}
+        val game = Game(ScreenSize(5, 5), 1, 1) {}
         whenever(room.isFull).thenReturn(false)
         whenever(room.isGameFinished).thenReturn(false)
         whenever(room.game).thenReturn(game)
