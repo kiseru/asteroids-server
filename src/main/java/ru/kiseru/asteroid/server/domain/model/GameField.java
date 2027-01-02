@@ -24,6 +24,26 @@ public class GameField {
     }
 
     /**
+     * Добавляет точку на игровое поле.
+     *
+     * @param newPoint точка для добавления
+     */
+    public void addPoint(Point newPoint) {
+        var newPointPosition = newPoint.getPosition();
+        if (!size.isInBounds(newPointPosition)) {
+            throw new IllegalArgumentException("Point position is out of bounds");
+        }
+
+        var isPositionBusy = points.stream()
+            .anyMatch(point -> newPointPosition.equals(point.getPosition()));
+        if (isPositionBusy) {
+            throw new IllegalStateException("Position is already occupied");
+        }
+
+        points.add(newPoint);
+    }
+
+    /**
      * Возвращает список точек, расположенных на игровом поле.
      *
      * @return список точек игрового поля

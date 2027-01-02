@@ -6,6 +6,7 @@ import ru.kiseru.asteroid.server.domain.model.vo.Position;
 import ru.kiseru.asteroid.server.domain.model.vo.Steps;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -32,15 +33,14 @@ public class Game {
         this.onAllGarbageCollected = onAllGarbageCollected;
 
         // генерируем мусор
-        var points = gameField.getPoints();
         for (int i = 0; i < garbageNumber; i++) {
             Garbage garbage = new Garbage(generateUniqueRandomCoordinates());
-            points.add(garbage);
+            gameField.addPoint(garbage);
         }
         // генерируем астероиды
         for (int i = 0; i < asteroidNumber; i++) {
             Asteroid asteroid = new Asteroid(generateUniqueRandomCoordinates());
-            points.add(asteroid);
+            gameField.addPoint(asteroid);
         }
     }
 
@@ -52,8 +52,7 @@ public class Game {
      */
     public Spaceship registerSpaceship(UserId userId) {
         var spaceship = new Spaceship(generateUniqueRandomCoordinates(), userId);
-        var points = gameField.getPoints();
-        points.add(spaceship);
+        gameField.addPoint(spaceship);
         spaceships.add(spaceship);
         return spaceship;
     }
@@ -161,7 +160,7 @@ public class Game {
     }
 
     public List<Point> getPointsOnScreen() {
-        return gameField.getPoints();
+        return Collections.unmodifiableList(gameField.getPoints());
     }
 
     public int getGarbageNumber() {
