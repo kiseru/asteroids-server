@@ -25,8 +25,8 @@ class GameTest {
         val game = Game(gameField, 3, 2) {}
 
         // then
-        assertEquals(3, game.pointsOnScreen.count { it.type == Type.GARBAGE })
-        assertEquals(2, game.pointsOnScreen.count { it.type == Type.ASTEROID })
+        assertEquals(3, gameField.points.count { it.type == Type.GARBAGE })
+        assertEquals(2, gameField.points.count { it.type == Type.ASTEROID })
     }
 
     @Test
@@ -99,14 +99,15 @@ class GameTest {
     @Test
     fun `given game - when registerSpaceship called - then spaceship added to points on screen`() {
         // given
-        val game = Game(GameField(ScreenSize(10, 10)), 2, 2) {}
+        val gameField = GameField(ScreenSize(10, 10))
+        val game = Game(gameField, 2, 2) {}
         val userId = UserId(1)
 
         // when
         val spaceship = game.registerSpaceship(userId)
 
         // then
-        assertTrue(game.pointsOnScreen.contains(spaceship))
+        assertTrue(gameField.points.contains(spaceship))
     }
 
     @Test
@@ -171,10 +172,11 @@ class GameTest {
     @Test
     fun `given two spaceships one destroyed - when isAnyoneAlive called - then true returned`() {
         // given
-        val game = Game(GameField(ScreenSize(10, 10)), 1, 1) {}
+        var gameField = GameField(ScreenSize(10, 10))
+        val game = Game(gameField, 1, 1) {}
         game.registerSpaceship(UserId(1))
         game.registerSpaceship(UserId(2))
-        game.pointsOnScreen.filterIsInstance<Spaceship>().first().destroy()
+        gameField.points.filterIsInstance<Spaceship>().first().destroy()
 
         // when
         val actual = game.isAnyoneAlive

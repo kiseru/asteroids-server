@@ -13,7 +13,6 @@ import java.util.stream.Collectors;
 
 public class Game {
 
-    private final List<Point> pointsOnScreen;
     private final GameField gameField;
     private final List<Spaceship> spaceships = new ArrayList<>();
     private final AtomicInteger collectedGarbageCount = new AtomicInteger(0);
@@ -30,18 +29,18 @@ public class Game {
     public Game(GameField gameField, int garbageNumber, int asteroidNumber, Runnable onAllGarbageCollected) {
         this.garbageNumber = garbageNumber;
         this.gameField = gameField;
-        this.pointsOnScreen = new ArrayList<>();
         this.onAllGarbageCollected = onAllGarbageCollected;
 
         // генерируем мусор
+        var points = gameField.getPoints();
         for (int i = 0; i < garbageNumber; i++) {
             Garbage garbage = new Garbage(generateUniqueRandomCoordinates());
-            pointsOnScreen.add(garbage);
+            points.add(garbage);
         }
         // генерируем астероиды
         for (int i = 0; i < asteroidNumber; i++) {
             Asteroid asteroid = new Asteroid(generateUniqueRandomCoordinates());
-            pointsOnScreen.add(asteroid);
+            points.add(asteroid);
         }
     }
 
@@ -53,7 +52,8 @@ public class Game {
      */
     public Spaceship registerSpaceship(UserId userId) {
         var spaceship = new Spaceship(generateUniqueRandomCoordinates(), userId);
-        this.pointsOnScreen.add(spaceship);
+        var points = gameField.getPoints();
+        points.add(spaceship);
         spaceships.add(spaceship);
         return spaceship;
     }
@@ -93,7 +93,8 @@ public class Game {
     private void check(Spaceship spaceship) {
         var isCollision = false;
         Point collisionPoint = null;
-        for (var point : pointsOnScreen) {
+        var points = gameField.getPoints();
+        for (var point : points) {
             if (point.getType() != Type.SPACESHIP &&
                     point.isVisible() &&
                     point.getPosition().equals(spaceship.getPosition())) {
@@ -137,7 +138,8 @@ public class Game {
     }
 
     public boolean isAnyoneAlive() {
-        return pointsOnScreen.stream()
+        return gameField.getPoints()
+            .stream()
             .filter(point -> point.getType() == Type.SPACESHIP)
             .anyMatch(point -> point instanceof Spaceship s && s.getStatus() == Spaceship.Status.ALIVE);
     }
@@ -153,12 +155,13 @@ public class Game {
     }
 
     private boolean isGameObjectsContainsCoordinates(Position position) {
-        return pointsOnScreen.stream()
-                .anyMatch(p -> p.getPosition().equals(position));
+        return gameField.getPoints()
+            .stream()
+            .anyMatch(p -> p.getPosition().equals(position));
     }
 
     public List<Point> getPointsOnScreen() {
-        return pointsOnScreen;
+        return gameField.getPoints();
     }
 
     public int getGarbageNumber() {
@@ -176,10 +179,11 @@ public class Game {
      * @return {@code true}, если следующий шаг приведёт к столкновению с астероидом
      */
     public boolean isAsteroidAheadOf(Spaceship spaceship) {
-        var asteroidPositions = pointsOnScreen.stream()
-                .filter(p -> p.getType() == Type.ASTEROID)
-                .map(Point::getPosition)
-                .collect(Collectors.toList());
+        var asteroidPositions = gameField.getPoints()
+            .stream()
+            .filter(p -> p.getType() == Type.ASTEROID)
+            .map(Point::getPosition)
+            .collect(Collectors.toList());
         return checkContaining(spaceship, asteroidPositions);
     }
 
@@ -190,10 +194,11 @@ public class Game {
      * @return {@code true}, если следующий шаг приведёт к сбору мусора
      */
     public boolean isGarbageAheadOf(Spaceship spaceship) {
-        List<Position> garbagePositions = pointsOnScreen.stream()
-                .filter(p -> p.getType() == Type.GARBAGE)
-                .map(Point::getPosition)
-                .collect(Collectors.toList());
+        List<Position> garbagePositions = gameField.getPoints()
+            .stream()
+            .filter(p -> p.getType() == Type.GARBAGE)
+            .map(Point::getPosition)
+            .collect(Collectors.toList());
         return checkContaining(spaceship, garbagePositions);
     }
 
